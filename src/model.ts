@@ -163,11 +163,12 @@ export const vistoriadorLinha = (v: Vistoriador) => [v.nome, v.registro].filter(
 export const naturezas = (v: Vistoria) =>
   NAT.filter(t => v.nat.includes(t)).map(t => (t === 'Outra' && v.f.nout.trim() ? 'Outra: ' + v.f.nout.trim() : t));
 
-/** Nome de arquivo só com letras, números, espaço, ".", "_" e "-". */
+/** Nome de arquivo só com letras sem acento, números, espaço, ".", "_" e "-". */
 export function nomeArquivo(v: Vistoria, interno: boolean): string {
   const f = v.f;
   const base = `Vistoria Preliminar${f.os ? ' OS ' + f.os : ''}${f.end ? ' - ' + f.end + (f.num ? ' ' + f.num : '') : ''}${interno ? ' - interno' : ''}`;
-  return base.normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 120) + '.pdf';
+  // sem acentos: alguns navegadores e clientes de e-mail trocam nomes com acento por "download"
+  return base.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 ._-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) + '.pdf';
 }
 
 /* ---------- máscaras ---------- */
