@@ -1,0 +1,29 @@
+{
+  "name": "vistoria-preliminar-sinistro",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "PWA de campo para a vistoria preliminar de sinistro (OVMS / Sabesp)",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run",
+    "test:e2e": "playwright test --trace off",
+    "icons": "node scripts/gerar-icones.mjs"
+  },
+  "dependencies": {
+    "idb": "^8.0.4",
+    "jspdf": "^3.0.4",
+    "jspdf-autotable": "^5.0.9",
+    "signature_pad": "^5.1.9"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "pdfjs-dist": "^6.5.438",
+    "typescript": "^7.1.2",
+    "vite": "^7.3.8",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}
