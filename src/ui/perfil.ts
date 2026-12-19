@@ -54,7 +54,7 @@ export async function telaPerfil(raiz: HTMLElement) {
 
         h('div', { class: 'cartao' },
           h('h3', null, 'Logo do cabeçalho do PDF'),
-          h('p', { class: 'nota' }, logo ? `Usando ${logo.nome}.` : 'Sem logo próprio: o PDF usa o logo do aplicativo, se houver.'),
+          h('p', { class: 'nota' }, logo ? `Usando ${logo.nome}.` : 'Usando o logo da Sabesp que vem com o aplicativo.'),
           h('div', { class: 'grade' },
             h('button', { type: 'button', class: 'btn', onclick: () => inLogo.click() }, 'Escolher imagem'),
             logo ? h('button', { type: 'button', class: 'btn perigo', onclick: async () => { await apagarConfig('logo'); telaPerfil(raiz); } }, 'Remover') : null),

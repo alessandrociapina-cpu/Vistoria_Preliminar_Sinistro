@@ -25,7 +25,7 @@ Vite + TypeScript sem framework (`src/ui/dom.ts` tem o `h()`), jsPDF + jspdf-aut
 ## Dados e privacidade (LGPD)
 
 - Nada vai para servidor. Nunca versionar vistorias, PDFs, backups ou fotos reais; amostras usam dados fictícios.
-- O repositório é **público**: o logo da Sabesp (`assets/logo_sabesp.jpg`) e a Tahoma ficam fora do git até o usuário autorizar (logo) — a Tahoma nunca.
+- O repositório é **público**. O logo da Sabesp (`assets/logo_sabesp.jpg`) foi versionado com autorização do usuário. A Tahoma (licenciada) nunca vai para o git.
 
 ## Como trabalhar
 

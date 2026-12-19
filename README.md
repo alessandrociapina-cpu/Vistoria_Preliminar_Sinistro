@@ -45,7 +45,7 @@ Os testes gravam os PDFs e as capturas de tela em `tests/saida/` (fora do git).
 
 ### Logo e fonte Tahoma
 
-- O **logo** da Sabesp não está versionado (repositório público, aguardando confirmação). Para incluí-lo no build, coloque `assets/logo_sabesp.jpg`. Também é possível escolher o logo no app, em **Perfil → Logo do cabeçalho do PDF** (fica só no aparelho).
+- O **logo** da Sabesp está em `assets/logo_sabesp.jpg` e entra no build: sai no cabeçalho de todos os PDFs. Para usar outra imagem num aparelho, escolha em **Perfil → Logo do cabeçalho do PDF**.
 - A **Tahoma** é licenciada e nunca vai para o repositório. Carregue `tahoma.ttf` e `tahomabd.ttf` em **Perfil → Fonte Tahoma no PDF**, ou coloque-as em `assets/fonts/` para um build local. Sem elas o PDF usa a DejaVu Sans Condensed, da mesma família de desenho.
 
 ### Publicação
