@@ -65,7 +65,7 @@ export async function telaEditor(raiz: HTMLElement, id: string, n: number) {
       h('span', { id: 'salvo', class: 'salvo' }, '')),
     h('button', { type: 'button', class: 'progresso', onclick: listaEtapas, 'aria-label': `Etapa ${n} de ${ETAPAS.length}: ${etapa.titulo}. Toque para ver todas as etapas.` },
       h('div', { class: 'barra' }, h('div', { style: `width:${(n / ETAPAS.length) * 100}%` })),
-      h('div', { class: 'progresso-txt' }, h('span', null, `${n}/${ETAPAS.length}`), h('strong', null, etapa.titulo), icone('lista', 22))));
+      h('div', { class: 'progresso-txt' }, h('span', null, `Etapa ${n} de ${ETAPAS.length}`), h('span', { class: 'ver-etapas' }, 'Etapas', icone('lista', 22)))));
 
   const corpo = await etapa.render(ctx);
   const rodape = h('nav', { class: 'rodape', 'aria-label': 'Navegação entre etapas' },
@@ -75,7 +75,11 @@ export async function telaEditor(raiz: HTMLElement, id: string, n: number) {
       ? h('button', { type: 'button', class: 'btn pri', onclick: () => ctx.ir(n + 1) }, 'Próximo', icone('avancar'))
       : h('a', { href: '#/', class: 'btn pri' }, 'Concluir', icone('ok')));
 
-  raiz.replaceChildren(topo, h('main', { class: 'conteudo', id: 'conteudo' }, h('h1', { class: 'etapa-tit' }, etapa.titulo), corpo), rodape);
+  raiz.replaceChildren(topo, h('main', { class: 'conteudo', id: 'conteudo' },
+    h('div', { class: 'etapa-cab' },
+      h('span', { class: 'etapa-num', 'aria-hidden': 'true' }, String(n)),
+      h('div', null, h('h1', { class: 'etapa-tit' }, etapa.titulo), h('p', { class: 'etapa-sub' }, etapa.sub))),
+    corpo), rodape);
   document.title = `${etapa.titulo} · ${titulo}`;
 
 }

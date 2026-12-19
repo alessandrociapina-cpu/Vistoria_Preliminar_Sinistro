@@ -90,7 +90,7 @@ export function gerarRelatorio(v: Vistoria, o: OpcoesPdf): jsPDF {
   const ident: [string, string][] = [
     ['Ordem de Serviço', f.os], ['Protocolo do sinistro', f.prot],
     ['Data e hora da vistoria', [br(f.dtv), f.hrv].filter(Boolean).join(' às ')],
-    ['Data da ocorrência informada', br(f.dto)], ['Vistoriador', vistTxt], ['Acompanhante', f.acomp],
+    ['Data da ocorrência informada', br(f.dto)], ['Vistoriador', vistTxt], ['Equipe Sabesp presente', f.acomp],
   ];
   if (ident.some(r => r[1])) { sec('IDENTIFICAÇÃO'); kv(ident); }
 

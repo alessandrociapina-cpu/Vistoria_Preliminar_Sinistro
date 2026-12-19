@@ -9,66 +9,75 @@ import { posicaoAtual, processarFoto } from '../fotos';
 import { montarPdf } from '../pdf/navegador';
 import { abrir, baixar, compartilhar, LIMITE_ALERTA, podeCompartilharArquivo, preabrir } from '../envio';
 import { abrirAssinatura } from './assinatura';
-import { area, autoAltura, escolha, escolhaCampo, interruptor, multipla, texto, type Ctx } from './campos';
+import { area, autoAltura, escolha, escolhaCampo, grupo, interruptor, multipla, texto, type Ctx } from './campos';
 import { aviso, botaoDitado, confirmar, h, icone } from './dom';
 
-export interface Etapa { titulo: string; curto: string; feita(v: Vistoria): boolean; render(ctx: Ctx): HTMLElement | Promise<HTMLElement> }
+export interface Etapa { titulo: string; curto: string; sub: string; feita(v: Vistoria): boolean; render(ctx: Ctx): HTMLElement | Promise<HTMLElement> }
 
 const secao = (...filhos: (Node | null | false)[]) => h('div', { class: 'etapa' }, ...filhos);
 const grade = (...filhos: Node[]) => h('div', { class: 'grade' }, ...filhos);
 
 export const ETAPAS: Etapa[] = [
   {
-    titulo: 'Identificação', curto: 'Identificação', feita: v => !!(v.f.os && v.f.dtv),
+    titulo: 'Identificação', curto: 'Identificação', sub: 'OS, datas e quem da Sabesp participou da vistoria.', feita: v => !!(v.f.os && v.f.dtv),
     render: ctx => secao(
-      texto(ctx, 'os', 'OS da vistoria', { inputmode: 'numeric', placeholder: 'ex.: 2637881286' }),
-      texto(ctx, 'prot', 'Protocolo do sinistro', { placeholder: 'se houver' }),
-      grade(
-        texto(ctx, 'dtv', 'Data da vistoria', { tipo: 'date', largura: 'meia' }),
-        texto(ctx, 'hrv', 'Hora', { tipo: 'time', largura: 'meia' })),
-      texto(ctx, 'dto', 'Data da ocorrência informada', { tipo: 'date' }),
-      vistoriadorResumo(ctx),
-      texto(ctx, 'acomp', 'Acompanhante Sabesp', { placeholder: 'nome e função, se houver', autocomplete: 'off' })),
+      grupo('Ordem de serviço',
+        texto(ctx, 'os', 'OS da vistoria', { inputmode: 'numeric', placeholder: 'ex.: 2637881286' }),
+        texto(ctx, 'prot', 'Protocolo do sinistro', { placeholder: 'se houver' })),
+      grupo('Datas',
+        grade(
+          texto(ctx, 'dtv', 'Data da vistoria', { tipo: 'date', largura: 'meia' }),
+          texto(ctx, 'hrv', 'Hora', { tipo: 'time', largura: 'meia' })),
+        texto(ctx, 'dto', 'Data da ocorrência informada', { tipo: 'date' })),
+      grupo('Equipe da Sabesp',
+        vistoriadorResumo(ctx),
+        texto(ctx, 'acomp', 'Equipe Sabesp presente', { placeholder: 'nome e função, se houver', dica: 'Outros funcionários ou contratados da Sabesp que estavam no local.', autocomplete: 'off' }))),
   },
   {
-    titulo: 'Declarante', curto: 'Declarante', feita: v => !!v.f.dnome,
+    titulo: 'Declarante', curto: 'Declarante', sub: 'Quem atendeu a vistoria pelo imóvel e vai receber o relatório.', feita: v => !!v.f.dnome,
     render: ctx => secao(
-      texto(ctx, 'dnome', 'Nome completo', { autocomplete: 'off' }),
-      texto(ctx, 'ddoc', 'RG ou CPF', { inputmode: 'numeric', dica: 'Só números vira CPF com pontos automaticamente. Para RG com letra, digite como está no documento.', mascara: mascaraDoc }),
-      texto(ctx, 'dtel', 'Telefone', { tipo: 'tel', inputmode: 'tel', placeholder: '(12) 99999-0000', mascara: mascaraTel }),
-      texto(ctx, 'demail', 'E-mail (para enviar o relatório)', { tipo: 'email', inputmode: 'email' }),
-      escolhaCampo(ctx, 'dvinc', 'Vínculo com o imóvel', VINCULO, { colunas: 2 }),
-      texto(ctx, 'dtit', 'Código do cliente / titular da ligação', { inputmode: 'numeric' })),
+      grupo('Identificação',
+        texto(ctx, 'dnome', 'Nome completo', { autocomplete: 'off' }),
+        texto(ctx, 'ddoc', 'RG ou CPF', { inputmode: 'numeric', dica: 'Só números vira CPF com pontos automaticamente. RG com letra: digite como está no documento.', mascara: mascaraDoc })),
+      grupo('Contato',
+        texto(ctx, 'dtel', 'Telefone', { tipo: 'tel', inputmode: 'tel', placeholder: '(12) 99999-0000', mascara: mascaraTel }),
+        texto(ctx, 'demail', 'E-mail (para enviar o relatório)', { tipo: 'email', inputmode: 'email' })),
+      grupo('Relação com o imóvel',
+        escolhaCampo(ctx, 'dvinc', 'Vínculo', VINCULO, { colunas: 2 }),
+        texto(ctx, 'dtit', 'Código do cliente / titular da ligação', { inputmode: 'numeric' }))),
   },
   {
-    titulo: 'Imóvel', curto: 'Imóvel', feita: v => !!(v.f.end && v.f.num),
+    titulo: 'Imóvel', curto: 'Imóvel', sub: 'Endereço e características do imóvel atingido.', feita: v => !!(v.f.end && v.f.num),
     render: ctx => secao(
-      texto(ctx, 'end', 'Logradouro', { placeholder: 'Rua, avenida…', autocomplete: 'off' }),
-      grade(
-        texto(ctx, 'num', 'Número', { inputmode: 'numeric', largura: 'meia' }),
-        texto(ctx, 'comp', 'Complemento', { largura: 'meia' })),
-      texto(ctx, 'bairro', 'Bairro'),
-      texto(ctx, 'mun', 'Município'),
-      escolhaCampo(ctx, 'uso', 'Uso', USO, { colunas: 2 }),
-      escolhaCampo(ctx, 'tip', 'Tipologia', TIPOLOGIA, { colunas: 2 }),
-      escolhaCampo(ctx, 'sol', 'Soleira em relação à via', SOLEIRA, { colunas: 1 })),
+      grupo('Endereço',
+        texto(ctx, 'end', 'Logradouro', { placeholder: 'Rua, avenida…', autocomplete: 'off' }),
+        grade(
+          texto(ctx, 'num', 'Número', { inputmode: 'numeric', largura: 'meia' }),
+          texto(ctx, 'comp', 'Complemento', { largura: 'meia' })),
+        texto(ctx, 'bairro', 'Bairro'),
+        texto(ctx, 'mun', 'Município')),
+      grupo('Características',
+        escolhaCampo(ctx, 'uso', 'Uso', USO, { colunas: 2 }),
+        escolhaCampo(ctx, 'tip', 'Tipologia', TIPOLOGIA, { colunas: 2 }),
+        escolhaCampo(ctx, 'sol', 'Soleira em relação à via', SOLEIRA, { colunas: 1 }))),
   },
   {
-    titulo: 'Ocorrência informada', curto: 'Ocorrência', feita: v => !!(v.nat.length || v.f.relato),
+    titulo: 'Ocorrência informada', curto: 'Ocorrência', sub: 'O que o declarante relata, com as palavras dele.', feita: v => !!(v.nat.length || v.f.relato),
     render: ctx => {
       const outra = texto(ctx, 'nout', 'Outra natureza', { placeholder: 'descreva' });
       const mostrarOutra = () => { outra.hidden = !ctx.v.nat.includes('Outra'); };
       mostrarOutra();
       return secao(
-        h('p', { class: 'nota' }, 'O que o declarante relata.'),
-        multipla('Natureza', NAT, () => ctx.v.nat, s => { ctx.v.nat = s; mostrarOutra(); ctx.mudou(); }),
-        outra,
-        area(ctx, 'relato', 'Relato do declarante', { ditado: true, linhas: 6, placeholder: 'Quando começou, o que aconteceu, o que foi atingido…' }),
-        texto(ctx, 'oss', 'OS relacionadas', { inputmode: 'numeric', placeholder: 'atendimento, reparo etc.' }));
+        grupo('Natureza',
+          multipla('Pode marcar mais de uma', NAT, () => ctx.v.nat, s => { ctx.v.nat = s; mostrarOutra(); ctx.mudou(); }),
+          outra),
+        grupo('Relato',
+          area(ctx, 'relato', 'Relato do declarante', { ditado: true, linhas: 6, placeholder: 'Quando começou, o que aconteceu, o que foi atingido…' }),
+          texto(ctx, 'oss', 'OS relacionadas', { inputmode: 'numeric', placeholder: 'atendimento, reparo etc.' })));
     },
   },
   {
-    titulo: 'Constatações no local', curto: 'Constatações', feita: v => !!(Object.values(v.chk).some(Boolean) || v.f.desc),
+    titulo: 'Constatações no local', curto: 'Constatações', sub: 'O que você verificou no local.', feita: v => !!(Object.values(v.chk).some(Boolean) || v.f.desc),
     render: ctx => {
       const curtos: Record<string, string> = { 'Não se aplica': 'N/A', 'Não verificado': 'Não verif.' };
       const lista = h('div', { class: 'checklist' });
@@ -80,15 +89,17 @@ export const ETAPAS: Etapa[] = [
         ctx.mudou(); desenhar();
       };
       return secao(
-        h('div', { class: 'acoes-linha' },
-          !ehEsgoto() ? h('button', { type: 'button', class: 'btn', onclick: () => marcar(c => !!c.esgoto) }, 'Itens de esgoto: N/A') : null,
-          h('button', { type: 'button', class: 'btn', onclick: () => marcar(() => true) }, 'Vazios: N/A')),
-        lista,
-        area(ctx, 'desc', 'Descrição técnica da vistoria', { ditado: true, linhas: 7, placeholder: 'O que foi verificado no local, origem provável, condições da rede, do ramal e das instalações internas…' }));
+        grupo('Lista de verificação',
+          h('div', { class: 'acoes-linha' },
+            !ehEsgoto() ? h('button', { type: 'button', class: 'btn mini', onclick: () => marcar(c => !!c.esgoto) }, 'Itens de esgoto: N/A') : null,
+            h('button', { type: 'button', class: 'btn mini', onclick: () => marcar(() => true) }, 'Vazios: N/A')),
+          lista),
+        grupo('Descrição técnica',
+          area(ctx, 'desc', 'Descrição técnica da vistoria', { ditado: true, linhas: 7, placeholder: 'O que foi verificado no local, origem provável, condições da rede, do ramal e das instalações internas…' })));
     },
   },
   {
-    titulo: 'Danos alegados e verificados', curto: 'Danos', feita: v => !!(v.danos.length || v.f.pre),
+    titulo: 'Danos alegados e verificados', curto: 'Danos', sub: 'Cada dano alegado e o que foi constatado.', feita: v => !!(v.danos.length || v.f.pre),
     render: ctx => {
       const caixa = h('div', { class: 'danos' });
       const desenhar = () => caixa.replaceChildren(...ctx.v.danos.map((d, i) => {
@@ -110,24 +121,28 @@ export const ETAPAS: Etapa[] = [
       desenhar();
       return secao(caixa,
         h('button', { type: 'button', class: 'btn grande', onclick: () => { ctx.v.danos.push(novoDano()); ctx.mudou(); desenhar(); caixa.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, icone('mais'), 'Adicionar dano'),
-        area(ctx, 'pre', 'Condições preexistentes observadas', { ditado: true, dica: 'Saem no PDF como "não decorrentes do evento informado".', placeholder: 'Trincas antigas, umidade de outra origem, desgaste natural…' }));
+        grupo('Condições preexistentes',
+          area(ctx, 'pre', 'Condições preexistentes observadas', { ditado: true, dica: 'Saem no PDF como "não decorrentes do evento informado".', placeholder: 'Trincas antigas, umidade de outra origem, desgaste natural…' })));
     },
   },
   {
-    titulo: 'Registro fotográfico', curto: 'Fotos', feita: v => v.fotos.length > 0, render: etapaFotos,
+    titulo: 'Registro fotográfico', curto: 'Fotos', sub: 'Tire na hora ou escolha da galeria. Escreva uma legenda em cada foto.', feita: v => v.fotos.length > 0, render: etapaFotos,
   },
   {
-    titulo: 'Observações e orientações', curto: 'Observações', feita: v => !!(v.f.obs || v.f.inexo || v.f.iobs),
+    titulo: 'Observações e orientações', curto: 'Observações', sub: 'Observações, orientações ao declarante e avaliação interna.', feita: v => !!(v.f.obs || v.f.inexo || v.f.iobs),
     render: ctx => {
       const orient = area(ctx, 'orTxt', 'Orientações ao declarante', { linhas: 8 });
       orient.hidden = !ctx.v.f.orInc;
       return secao(
-        area(ctx, 'obs', 'Observações gerais', { ditado: true }),
-        interruptor('Incluir orientações ao declarante no relatório', () => ctx.v.f.orInc, b => { ctx.v.f.orInc = b; orient.hidden = !b; ctx.mudou(); }),
-        orient,
-        h('button', { type: 'button', class: 'btn mini', onclick: async () => { if (await confirmar('Restaurar o texto padrão?', 'O texto das orientações volta ao padrão.', 'Restaurar')) { ctx.v.f.orTxt = ORIENTACOES_PADRAO; ctx.mudou(); ctx.redesenhar(); } } }, 'Restaurar texto padrão'),
+        grupo('Observações',
+          area(ctx, 'obs', 'Observações gerais', { ditado: true })),
+        grupo('Orientações ao declarante',
+          interruptor('Incluir no relatório', () => ctx.v.f.orInc, b => { ctx.v.f.orInc = b; orient.hidden = !b; ctx.mudou(); }),
+          orient,
+          h('button', { type: 'button', class: 'btn mini', onclick: async () => { if (await confirmar('Restaurar o texto padrão?', 'O texto das orientações volta ao padrão.', 'Restaurar')) { ctx.v.f.orTxt = ORIENTACOES_PADRAO; ctx.mudou(); ctx.redesenhar(); } } }, 'Restaurar texto padrão')),
         h('div', { class: 'interno' },
-          h('h3', null, 'Avaliação preliminar — uso interno'),
+          h('span', { class: 'selo' }, 'Uso interno'),
+          h('h3', null, 'Avaliação preliminar'),
           h('p', { class: 'nota' }, 'Sai só no PDF interno, nunca no do cliente.'),
           escolhaCampo(ctx, 'inexo', 'Indícios de nexo causal', NEXO, { colunas: 1 }),
           escolhaCampo(ctx, 'iporte', 'Porte estimado', PORTE, { colunas: 3 }),
@@ -135,10 +150,10 @@ export const ETAPAS: Etapa[] = [
     },
   },
   {
-    titulo: 'Assinaturas', curto: 'Assinaturas', feita: v => !!v.sig.sv && (assinaturaDeclaranteValida(v) || v.f.nass), render: etapaAssinaturas,
+    titulo: 'Assinaturas', curto: 'Assinaturas', sub: 'Vistoriador e declarante assinam na tela, com o dedo.', feita: v => !!v.sig.sv && (assinaturaDeclaranteValida(v) || v.f.nass), render: etapaAssinaturas,
   },
   {
-    titulo: 'Revisão e envio', curto: 'Envio', feita: v => v.status !== 'rascunho', render: etapaRevisao,
+    titulo: 'Revisão e envio', curto: 'Envio', sub: 'Confira as pendências, gere o PDF e envie.', feita: v => v.status !== 'rascunho', render: etapaRevisao,
   },
 ];
 
