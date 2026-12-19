@@ -9,7 +9,7 @@ const b = await chromium.launch();
 const pg = await b.newPage();
 async function png(nome, tam, { mascaravel = false } = {}) {
   const pad = mascaravel ? 0.12 : 0;
-  const fundo = mascaravel ? '#003c9e' : 'transparent';
+  const fundo = mascaravel ? '#00315f' : 'transparent';
   await pg.setViewportSize({ width: tam, height: tam });
   await pg.setContent(`<html><body style="margin:0;background:${fundo}"><div style="width:${tam}px;height:${tam}px;display:grid;place-items:center"><div style="width:${tam * (1 - 2 * pad)}px;height:${tam * (1 - 2 * pad)}px">${svg.replace('<svg ', '<svg width="100%" height="100%" ')}</div></div></body></html>`);
   await pg.screenshot({ path: resolve(dir, nome), omitBackground: !mascaravel });

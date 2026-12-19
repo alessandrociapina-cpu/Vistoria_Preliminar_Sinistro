@@ -95,3 +95,8 @@ export function interruptor(rotulo: string, atual: () => boolean, definir: (b: b
   const inp = h('input', { id, type: 'checkbox', class: 'sw', checked: atual(), onchange: (e: Event) => definir((e.target as HTMLInputElement).checked) });
   return h('label', { class: 'linha-sw', for: id }, inp, h('span', null, rotulo));
 }
+
+/** Bloco com título que agrupa campos relacionados dentro de uma etapa. */
+export function grupo(titulo: string, ...filhos: (Node | null | false)[]) {
+  return h('section', { class: 'grupo' }, h('h2', { class: 'grupo-tit' }, titulo), h('div', { class: 'grupo-corpo' }, ...filhos));
+}
