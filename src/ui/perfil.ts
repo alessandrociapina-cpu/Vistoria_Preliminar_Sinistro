@@ -3,7 +3,7 @@ import { apagarConfig, gravarAjustes, gravarConfig, gravarPerfil, lerAjustes, le
 import type { Perfil } from '../model';
 import { esquecerFontes } from '../pdf/navegador';
 import { abrirAssinatura } from './assinatura';
-import { aviso, confirmar, h, icone } from './dom';
+import { aviso, confirmar, h, icone, versaoInfo } from './dom';
 
 export async function telaPerfil(raiz: HTMLElement) {
   const p: Perfil = { nome: '', registro: '', unidade: 'Sabesp – OVMS', ...(await lerPerfil()) };
@@ -68,6 +68,6 @@ export async function telaPerfil(raiz: HTMLElement) {
             h('button', { type: 'button', class: 'btn', onclick: () => inTB.click() }, 'tahomabd.ttf')),
           tahoma?.regular ? h('button', { type: 'button', class: 'btn perigo', onclick: async () => { if (await confirmar('Remover a Tahoma?', 'O PDF volta a usar a DejaVu Sans Condensed.', 'Remover', true)) { await apagarConfig('fonteTahoma'); esquecerFontes(); telaPerfil(raiz); } } }, 'Remover Tahoma') : null,
           inTR, inTB)),
-      h('p', { class: 'nota' }, `Versão ${__VERSAO__}`)));
+      versaoInfo()));
   document.title = 'Perfil e ajustes';
 }

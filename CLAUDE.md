@@ -32,5 +32,6 @@ Vite + TypeScript sem framework (`src/ui/dom.ts` tem o `h()`), jsPDF + jspdf-aut
 
 ## Como trabalhar
 
+- A cada publicação (merge na `main`), subir a versão em `package.json` (`2.5.0` → `2.6.0`). A tela inicial e o Perfil mostram "Versão 2.5 | Última atualização: dd/mm/aaaa", como nos outros apps da OVMS; a data é a do build. O cache do app se renova sozinho (arquivos com hash e service worker do vite-plugin-pwa), sem `?v=` manual.
 - `npm test` e `npm run test:e2e` antes de cada commit. O e2e gera capturas em `tests/saida/telas/` para mostrar ao usuário.
 - Textos da interface e do PDF em português do Brasil. Commits pequenos, mensagens em português.

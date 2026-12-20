@@ -270,3 +270,4 @@ details.cartao summary { font-weight: 800; font-size: 19px; display: flex; gap: 
 .toast.ok { background: var(--ok); }
 [hidden] { display: none !important; }
 .desnivel { margin-top: 14px; padding-left: 14px; border-left: 4px solid var(--azul); }
+.versao-info { text-align: center; font-size: 17px; color: #3a4552; margin: 0 0 14px; }
