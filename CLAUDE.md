@@ -19,7 +19,9 @@ Vite + TypeScript sem framework (`src/ui/dom.ts` tem o `h()`), jsPDF + jspdf-aut
 - Danos têm situação (Constatado, Constatado parcialmente, Não constatado, Preexistente). Preexistentes saem como "não decorrentes do evento informado".
 - Declarante pode não assinar: o PDF registra "Não assinou: motivo".
 - A assinatura do declarante guarda um resumo (`hash`) do conteúdo que ele leu. Se o conteúdo visível ao cliente muda, ela é invalidada e não sai no PDF.
-- Cabeçalho com logo e as duas linhas institucionais; rodapé com o endereço da OVMS e "Página x de y". Visual sóbrio, preto e branco.
+- Cabeçalho e rodapé no padrão do modelo oficial da OVMS (o mesmo das notas técnicas e dos relatórios fotográficos): linha da Companhia, título e OS centralizados em ciano Sabesp (`#12D0FF`), logo à direita; rodapé com fio ciano, bloco institucional da OVMS e "Página x de y". Títulos de seção em ciano; corpo e tabelas em preto no branco.
+- Envio só por **Gerar e compartilhar** (folha de compartilhamento do celular com o PDF anexado). Não há envio por e-mail nem `mailto:`; sem suporte a compartilhar arquivos, o PDF é baixado.
+- A assinatura **não** usa tela cheia: no Chrome ela mostra o aviso "Para sair da tela cheia…" por cima da área de assinatura.
 - Nome do arquivo: só letras sem acento, números, espaço, `.`, `_`, `-` (o Chrome troca nomes com acento por "download").
 
 ## Dados e privacidade (LGPD)

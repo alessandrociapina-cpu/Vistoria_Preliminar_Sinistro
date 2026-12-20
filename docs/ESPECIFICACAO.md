@@ -11,7 +11,7 @@ Um assistente em etapas, com barra de progresso no topo e uma barra fixa embaixo
 | 0 | Minhas vistorias | Lista das vistorias do aparelho (OS, endereço, data, status: rascunho / PDF gerado / enviado). Nova, retomar, duplicar, excluir |
 | 1 | Identificação | OS `os`, protocolo `prot`, data `dtv` e hora `hrv` da vistoria (preenchidas com o momento atual), data da ocorrência informada `dto`, vistoriador `vist`, acompanhante `acomp` |
 | 2 | Declarante | Nome `dnome`, RG/CPF `ddoc`, telefone `dtel`, e-mail `demail`, vínculo com o imóvel `dvinc`, código do cliente/titular `dtit` |
-| 3 | Imóvel | Logradouro `end`, número `num`, complemento `comp`, bairro `bairro`, município `mun` (padrão "São José dos Campos – SP"), uso `uso`, tipologia `tip`, soleira em relação à via `sol` |
+| 3 | Imóvel | Logradouro `end`, número `num`, complemento `comp`, bairro `bairro`, município `mun` (padrão "São José dos Campos – SP"), uso `uso`, tipologia `tip`, soleira em relação à via `sol` e, quando acima ou abaixo da via (soleira positiva ou negativa), o desnível em metros `solm` |
 | 4 | Ocorrência informada | Natureza (múltipla escolha), outra natureza `nout`, relato do declarante `relato`, OS relacionadas `oss` |
 | 5 | Constatações | Lista de verificação (Sim / Não / Não se aplica / Não verificado) e descrição técnica `desc` |
 | 6 | Danos | Lista de danos (tipo, local, descrição, quantidade/medida, situação) e condições preexistentes `pre` |
@@ -49,11 +49,11 @@ Ressalva final (fixa, nos dois PDFs):
 
 > Este relatório registra as condições constatadas na vistoria preliminar e as informações prestadas pelo declarante. Não constitui reconhecimento de responsabilidade da Sabesp, que será objeto de apuração técnica e administrativa.
 
-Assunto e corpo do e-mail são montados a partir dos dados enquanto o usuário não os edita (ver `autoMail()` na v1).
+Não há envio por e-mail na v2: o PDF sai pelo compartilhamento do celular (§5).
 
 ## 2. Assinaturas (prioridade do usuário)
 
-- Tocar em "Assinar" abre uma **tela cheia**, de preferência na horizontal (sugerir girar o aparelho; não depender disso).
+- Tocar em "Assinar" abre uma tela que ocupa a janela inteira, sem a API de tela cheia (o Chrome mostra um aviso por cima da área de assinatura), de preferência na horizontal (sugerir girar o aparelho; não depender disso).
 - Fundo branco, traço preto com espessura proporcional à velocidade (estilo `signature_pad`), botões **Desfazer**, **Limpar** e **Confirmar**.
 - Ao confirmar: guardar PNG/JPEG recortado ao contorno do traço, com data e hora da assinatura.
 - Abaixo da assinatura, no PDF: nome em negrito e a qualificação (vistoriador: CREA e "Sabesp – OVMS"; declarante: "Declarante" e documento, se informado).
@@ -72,8 +72,9 @@ Assunto e corpo do e-mail são montados a partir dos dados enquanto o usuário n
 
 Referência visual: `docs/exemplos/exemplo-pdf-cliente.pdf` e `exemplo-pdf-interno.pdf`.
 
-- A4 retrato, margens de 18 mm. Cabeçalho com o logo (13 × 16 mm) e duas linhas institucionais, com um traço logo abaixo. Rodapé com traço, endereço da OVMS e "Página x de y".
-- Título "RELATÓRIO DE VISTORIA PRELIMINAR DE SINISTRO", com linha "OS nº … – Vistoria em …". No interno, também "VIA INTERNA – NÃO ENCAMINHAR AO DECLARANTE".
+- A4 retrato, margens de 18 mm. Cabeçalho do modelo oficial da OVMS em todas as páginas: "COMPANHIA DE SANEAMENTO BÁSICO DO ESTADO DE SÃO PAULO", o título "RELATÓRIO DE VISTORIA PRELIMINAR DE SINISTRO" e a linha "OS nº … – Vistoria em …", centralizados em ciano Sabesp (`#12D0FF`; a linha da OS em `#00A5E4`), com o logo à direita. Rodapé com fio ciano, o bloco institucional (Companhia, OVMS, endereço, site) em ciano à esquerda e "Página x de y" à direita.
+- No interno, abaixo do cabeçalho, "VIA INTERNA – NÃO ENCAMINHAR AO DECLARANTE".
+- Títulos de seção em ciano; cabeçalho das tabelas em negrito ciano, sem preenchimento.
 - Seções numeradas em sequência, só as que têm conteúdo: Identificação, Declarante, Imóvel, Ocorrência informada, Constatações da vistoria, Danos alegados e verificados, Registro fotográfico, Observações, [Avaliação preliminar (uso interno)], Orientações ao declarante.
 - Tabelas rótulo/valor em grade fina cinza, rótulo em negrito. Campos vazios não aparecem.
 - Fotos em duas colunas, proporção 4:3, legenda "Foto n – legenda" abaixo.
@@ -81,9 +82,9 @@ Referência visual: `docs/exemplos/exemplo-pdf-cliente.pdf` e `exemplo-pdf-inter
 
 ## 5. Envio
 
-1. **Web Share API com arquivo**: `navigator.canShare({files:[pdf]})` → `navigator.share({files, title, text})`. No celular, abre Gmail, Outlook ou WhatsApp com o PDF anexado. Antes, copiar assunto e corpo do e-mail para a área de transferência, porque nem todo app aproveita o `text`.
-2. **Fallback**: baixar o PDF e abrir `mailto:` com destinatário, assunto e corpo preenchidos (o anexo é manual).
-3. O rascunho no Gmail da v1 depende do conector do Claude e **não existe fora do artefato**. Integrar a Gmail API por OAuth só se o usuário pedir.
+1. **Gerar e compartilhar** (única opção de envio): `navigator.canShare({files:[pdf]})` → `navigator.share({files, title})`. Abre a lista de apps do celular (WhatsApp, Gmail, Drive…) com o PDF anexado.
+2. **Sem compartilhamento de arquivos** (computador): o botão vira "Gerar e baixar".
+3. Não há envio por e-mail nem `mailto:` (retirado a pedido do usuário).
 
 Depois de compartilhar, marcar a vistoria como "enviada" com data e hora.
 

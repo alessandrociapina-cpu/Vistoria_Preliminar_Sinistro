@@ -269,3 +269,4 @@ details.cartao summary { font-weight: 800; font-size: 19px; display: flex; gap: 
 .toast.erro { background: var(--perigo); }
 .toast.ok { background: var(--ok); }
 [hidden] { display: none !important; }
+.desnivel { margin-top: 14px; padding-left: 14px; border-left: 4px solid var(--azul); }

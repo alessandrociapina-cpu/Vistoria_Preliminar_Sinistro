@@ -1,6 +1,6 @@
 /* Armazenamento no aparelho (IndexedDB). Nada sai daqui até o usuário compartilhar o PDF. */
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import { novoId, hojeISO, horaAgora, type Perfil, type Vistoria } from './model';
+import { hidratar, novoId, hojeISO, horaAgora, type Perfil, type Vistoria } from './model';
 
 export interface Ajustes {
   /** lembrar de apagar vistorias enviadas há mais de N dias */
@@ -35,10 +35,13 @@ export async function pedirPersistencia() {
 }
 
 export async function listar(): Promise<Vistoria[]> {
-  const all = await (await db()).getAll('vistorias');
+  const all = (await (await db()).getAll('vistorias')).map(hidratar);
   return all.sort((a, b) => b.atualizadaEm.localeCompare(a.atualizadaEm));
 }
-export const obter = async (id: string) => (await db()).get('vistorias', id);
+export async function obter(id: string) {
+  const v = await (await db()).get('vistorias', id);
+  return v ? hidratar(v) : v;
+}
 export async function salvar(v: Vistoria) {
   v.atualizadaEm = new Date().toISOString();
   await (await db()).put('vistorias', structuredClone(v));

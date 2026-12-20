@@ -1,5 +1,5 @@
 /* Editor de uma vistoria: progresso no topo, etapa no meio, barra fixa embaixo (Voltar · Salvar · Próximo). */
-import { atualizarEmail, conferirAssinaturaDeclarante, type Vistoria } from '../model';
+import { conferirAssinaturaDeclarante, type Vistoria } from '../model';
 import { obter, pedirPersistencia, salvar } from '../store';
 import { ETAPAS } from './etapas';
 import type { Ctx } from './campos';
@@ -35,7 +35,6 @@ export async function telaEditor(raiz: HTMLElement, id: string, n: number) {
   const ctx: Ctx = {
     v,
     mudou() {
-      atualizarEmail(v);
       if (conferirAssinaturaDeclarante(v)) aviso('Os dados mudaram depois da assinatura do declarante: será preciso assinar de novo.', 'erro', 7000);
       est.pendente = true;
       clearTimeout(est.t);

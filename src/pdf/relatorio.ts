@@ -3,7 +3,7 @@
 import { jsPDF } from 'jspdf';
 import { autoTable, type UserOptions } from 'jspdf-autotable';
 import {
-  CHK, RESSALVA, br, dataHora, endereco, extenso, naturezas, assinaturaDeclaranteValida,
+  CHK, RESSALVA, br, dataHora, endereco, extenso, naturezas, assinaturaDeclaranteValida, soleiraTexto,
   type Assinatura, type Vistoria,
 } from '../model';
 
@@ -24,9 +24,19 @@ export interface OpcoesPdf {
   logo?: Imagem | null;
 }
 
-const CAB1 = 'Companhia de Saneamento Básico do Estado de São Paulo – Sabesp';
-const CAB2 = 'Divisão de Manutenção e Serviços de São José dos Campos – OVMS';
-const RODAPE = 'Av. Heitor Villa Lobos, 1229 – Vila Ema – CEP 12.243-260 – São José dos Campos – SP';
+/* Cabeçalho e rodapé do modelo oficial da OVMS (o mesmo das notas técnicas e dos relatórios fotográficos). */
+const TITULO = 'RELATÓRIO DE VISTORIA PRELIMINAR DE SINISTRO';
+const CAB1 = 'COMPANHIA DE SANEAMENTO BÁSICO DO ESTADO DE SÃO PAULO';
+const RODAPE = [
+  'Companhia de Saneamento Básico do Estado de São Paulo – Sabesp',
+  'Divisão de Manutenção e Serviços São José dos Campos – OVMS',
+  'Av. Heitor Villa Lobos, 1229 – Vila Ema – CEP 12.243-260 – São José dos Campos – SP',
+  'www.sabesp.com.br',
+];
+/** ciano Sabesp do modelo (títulos, cabeçalho e rodapé) */
+const CIANO: [number, number, number] = [0x12, 0xd0, 0xff];
+/** ciano mais escuro do modelo, para o subtítulo do cabeçalho */
+const CIANO_ESC: [number, number, number] = [0x00, 0xa5, 0xe4];
 
 /** Tira só o que nenhuma fonte de texto desenha (emoji, seletores de variação). O resto vai como foi digitado. */
 export const limpar = (s: unknown) =>
@@ -48,10 +58,13 @@ export function gerarRelatorio(v: Vistoria, o: OpcoesPdf): jsPDF {
   doc.setProperties({ title: 'Relatório de Vistoria Preliminar de Sinistro' + (v.f.os ? ' – OS ' + v.f.os : ''), creator: 'Vistoria Preliminar OVMS' });
 
   const f = v.f;
-  const W = 210, H = 297, M = 18, CW = W - 2 * M, TOP = 36, BOT = H - 22;
+  const W = 210, H = 297, M = 18, CW = W - 2 * M, TOP = 34, BOT = H - 30;
   let y = TOP, n = 0;
   const need = (h: number) => { if (y + h > BOT) { doc.addPage(); y = TOP; } };
-  const sec = (t: string) => { need(16); y += 4; n++; doc.setFont(FN, 'bold'); doc.setFontSize(10.5); doc.text(`${n}. ${t}`, M, y); y += 2.5; };
+  const sec = (t: string) => {
+    need(16); y += 4; n++;
+    doc.setFont(FN, 'bold'); doc.setFontSize(11); doc.setTextColor(...CIANO); doc.text(`${n}. ${t}`, M, y); doc.setTextColor(20); y += 2.5;
+  };
   const para = (t: string, sz = 9.5, st: 'normal' | 'bold' | 'italic' = 'normal') => {
     t = limpar(t).trim(); if (!t) return;
     doc.setFont(FN, st); doc.setFontSize(sz);
@@ -62,8 +75,8 @@ export function gerarRelatorio(v: Vistoria, o: OpcoesPdf): jsPDF {
   const T: UserOptions = {
     theme: 'grid',
     styles: { font: FN, fontSize: 9, textColor: 20, lineColor: 140, lineWidth: 0.15, cellPadding: 1.6, overflow: 'linebreak' },
-    headStyles: { fillColor: [235, 235, 235], textColor: 20, fontStyle: 'bold' },
-    margin: { left: M, right: M, top: TOP, bottom: 22 },
+    headStyles: { fillColor: [255, 255, 255], textColor: CIANO, fontStyle: 'bold' },
+    margin: { left: M, right: M, top: TOP, bottom: H - BOT },
   };
   const fim = () => (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
   const kv = (rows: [string, string][]) => {
@@ -77,13 +90,9 @@ export function gerarRelatorio(v: Vistoria, o: OpcoesPdf): jsPDF {
     y = fim() + 4;
   };
 
-  /* título */
-  doc.setFont(FN, 'bold'); doc.setFontSize(13);
-  doc.text('RELATÓRIO DE VISTORIA PRELIMINAR DE SINISTRO', W / 2, y + 2, { align: 'center' }); y += 7;
-  doc.setFont(FN, 'normal'); doc.setFontSize(9.5);
-  const sub = [f.os && 'OS nº ' + f.os, f.dtv && 'Vistoria em ' + br(f.dtv)].filter(Boolean).join(' – ');
-  if (sub) { doc.text(limpar(sub), W / 2, y, { align: 'center' }); y += 5; }
-  if (o.interno) { doc.setFont(FN, 'bold'); doc.text('VIA INTERNA – NÃO ENCAMINHAR AO DECLARANTE', W / 2, y, { align: 'center' }); y += 5; }
+  /* o título e a OS vão no cabeçalho de todas as páginas (fim da função) */
+  const sub = limpar([f.os && 'OS nº ' + f.os, f.dtv && 'Vistoria em ' + br(f.dtv)].filter(Boolean).join(' – '));
+  if (o.interno) { doc.setFont(FN, 'bold'); doc.setFontSize(9.5); doc.text('VIA INTERNA – NÃO ENCAMINHAR AO DECLARANTE', W / 2, y, { align: 'center' }); y += 5; }
 
   /* 1. Identificação */
   const vistTxt = [v.vist.nome, v.vist.registro].filter(Boolean).join(' – ');
@@ -102,7 +111,7 @@ export function gerarRelatorio(v: Vistoria, o: OpcoesPdf): jsPDF {
   if (decl.some(r => r[1])) { sec('DECLARANTE'); kv(decl); }
 
   /* 3. Imóvel */
-  const imov: [string, string][] = [['Endereço', endereco(f)], ['Uso', f.uso], ['Tipologia', f.tip], ['Soleira em relação à via', f.sol]];
+  const imov: [string, string][] = [['Endereço', endereco(f)], ['Uso', f.uso], ['Tipologia', f.tip], ['Soleira em relação à via', soleiraTexto(f)]];
   if (imov.some(r => r[1])) { sec('IMÓVEL'); kv(imov); }
 
   /* 4. Ocorrência */
@@ -196,16 +205,27 @@ export function gerarRelatorio(v: Vistoria, o: OpcoesPdf): jsPDF {
 
   /* cabeçalho e rodapé em todas as páginas */
   const tot = doc.getNumberOfPages();
+  let lw = 0, lh = 0;
+  if (o.logo) { lh = 20; lw = lh * o.logo.w / o.logo.h; if (lw > 20) { lw = 20; lh = lw * o.logo.h / o.logo.w; } }
   for (let p = 1; p <= tot; p++) {
     doc.setPage(p);
-    if (o.logo) doc.addImage(o.logo.data, o.logo.fmt, M, 9, 13, 16);
-    const tx = o.logo ? M + 17 : M;
-    doc.setFont(FN, 'bold'); doc.setFontSize(9); doc.setTextColor(20); doc.text(CAB1, tx, 15);
-    doc.setFont(FN, 'normal'); doc.text(CAB2, tx, 20);
-    doc.setDrawColor(40); doc.setLineWidth(0.4); doc.line(M, 28, W - M, 28);
-    doc.setLineWidth(0.2); doc.line(M, H - 16, W - M, H - 16); doc.setFontSize(7.5);
-    doc.text(RODAPE, M, H - 11.5);
-    doc.text(`Página ${p} de ${tot}`, W - M, H - 11.5, { align: 'right' });
+    /* cabeçalho: linha da Companhia e título centralizados em ciano, logo à direita */
+    if (o.logo) doc.addImage(o.logo.data, o.logo.fmt, W - M - lw, 8, lw, lh, 'logo', 'FAST');
+    doc.setTextColor(...CIANO);
+    doc.setFont(FN, 'bold'); doc.setFontSize(7); doc.text(CAB1, W / 2, 13.5, { align: 'center' });
+    doc.setFontSize(13.5); doc.text(TITULO, W / 2, 20, { align: 'center' });
+    if (sub) { doc.setTextColor(...CIANO_ESC); doc.setFont(FN, 'normal'); doc.setFontSize(9); doc.text(sub, W / 2, 25.5, { align: 'center' }); }
+    /* rodapé: fio ciano, bloco institucional à esquerda e paginação à direita */
+    doc.setDrawColor(...CIANO); doc.setLineWidth(0.35); doc.line(M, H - 24, W - M, H - 24);
+    doc.setTextColor(...CIANO); doc.setFont(FN, 'normal'); doc.setFontSize(7.5);
+    RODAPE.forEach((t, i) => doc.text(t, M, H - 19.5 + i * 3.3));
+    const pg = String(p), tt = String(tot);
+    doc.setFontSize(9);
+    const partes = [['Página ', 'normal'], [pg, 'bold'], [' de ', 'normal'], [tt, 'bold']] as const;
+    const larg = partes.reduce((s, [t, st]) => { doc.setFont(FN, st); return s + doc.getTextWidth(t); }, 0);
+    let x = W - M - larg;
+    for (const [t, st] of partes) { doc.setFont(FN, st); doc.text(t, x, H - 14.5); x += doc.getTextWidth(t); }
+    doc.setTextColor(20);
   }
   return doc;
 }

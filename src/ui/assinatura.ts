@@ -1,4 +1,4 @@
-/* Assinatura em tela cheia: traço com espessura pela velocidade, Desfazer, Limpar e Confirmar.
+/* Assinatura ocupando a janela toda: traço com espessura pela velocidade, Desfazer, Limpar e Confirmar.
    Funciona em pé ou deitado; ao girar o aparelho o traço é preservado e reescalado. */
 import SignaturePad, { type PointGroup } from 'signature_pad';
 import type { Assinatura } from '../model';
@@ -50,15 +50,11 @@ export function abrirAssinatura(o: OpcoesAssinatura): Promise<Assinatura | null>
     btUndo.onclick = () => { const d = pad.toData(); d.pop(); pad.fromData(d); estado(); };
     btLimpar.onclick = () => { pad.clear(); estado(); };
 
-    // tela cheia e paisagem quando o aparelho permite (Android); no iPhone fica a dica de girar
-    const el = document.documentElement;
-    const telaCheia = !document.fullscreenElement && el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }).then(() => true, () => false) : Promise.resolve(false);
-    telaCheia.then(ok => { if (ok) (screen.orientation as unknown as { lock?(o: string): Promise<void> })?.lock?.('landscape').catch(() => {}); });
+    /* Sem tela cheia de propósito: o Chrome mostra por alguns segundos o aviso "Para sair da tela cheia…"
+       por cima da área de assinatura. A tela já ocupa toda a janela; para mais espaço, basta girar o celular. */
 
-    const fechar = async (r: Assinatura | null) => {
+    const fechar = (r: Assinatura | null) => {
       ro.disconnect(); pad.off();
-      try { (screen.orientation as unknown as { unlock?(): void })?.unlock?.(); } catch { /* */ }
-      if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
       document.documentElement.classList.remove('travado');
       tela.remove();
       resolve(r);

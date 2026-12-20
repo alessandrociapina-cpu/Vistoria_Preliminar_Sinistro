@@ -28,6 +28,10 @@ export const VINCULO = ['Proprietário(a)', 'Inquilino(a)', 'Síndico(a) / admin
 export const USO = ['Residencial', 'Comercial', 'Misto', 'Industrial', 'Público', 'Condomínio'];
 export const TIPOLOGIA = ['Casa térrea', 'Sobrado', 'Apartamento', 'Edifício', 'Galpão', 'Terreno', 'Outra'];
 export const SOLEIRA = ['Acima do nível da via', 'No nível da via', 'Abaixo do nível da via (soleira negativa)'];
+/** Soleiras que pedem a medida do desnível em metros. */
+/** Rótulo mostrado na tela e no PDF; o valor guardado fica o mesmo para não mudar rascunhos já assinados. */
+export const ROTULO_SOLEIRA: Record<string, string> = { 'Acima do nível da via': 'Acima do nível da via (soleira positiva)' };
+export const temDesnivel = (sol: string) => !!sol && sol !== 'No nível da via';
 export const TIPO_DANO = ['Edificação', 'Conteúdo (móveis, eletrodomésticos)', 'Veículo', 'Despesas (equipamentos, serviços)', 'Outro'];
 export const SIT_DANO = ['Constatado', 'Constatado parcialmente', 'Não constatado', 'Preexistente'];
 export const NEXO = ['Sim', 'Não', 'Inconclusivo — requer apuração'];
@@ -49,6 +53,8 @@ export interface Campos {
   os: string; prot: string; dtv: string; hrv: string; dto: string; acomp: string;
   dnome: string; ddoc: string; dtel: string; demail: string; dvinc: string; dtit: string;
   end: string; num: string; comp: string; bairro: string; mun: string; uso: string; tip: string; sol: string;
+  /** desnível da soleira em relação à via, em metros (texto como digitado, vírgula decimal) */
+  solm: string;
   nout: string; relato: string; oss: string;
   desc: string; pre: string;
   obs: string; orInc: boolean; orTxt: string;
@@ -100,7 +106,6 @@ export interface Vistoria {
   sig: { sv?: Assinatura; sd?: Assinatura };
   /** assinatura do declarante invalidada porque os dados mudaram depois dela */
   sdInvalida?: boolean;
-  mail: { to: string; cc: string; sub: string; body: string; editSub?: boolean; editBody?: boolean };
 }
 
 export interface Perfil extends Vistoriador {
@@ -119,7 +124,7 @@ export function camposVazios(): Campos {
   return {
     os: '', prot: '', dtv: '', hrv: '', dto: '', acomp: '',
     dnome: '', ddoc: '', dtel: '', demail: '', dvinc: '', dtit: '',
-    end: '', num: '', comp: '', bairro: '', mun: MUNICIPIO_PADRAO, uso: '', tip: '', sol: '',
+    end: '', num: '', comp: '', bairro: '', mun: MUNICIPIO_PADRAO, uso: '', tip: '', sol: '', solm: '',
     nout: '', relato: '', oss: '', desc: '', pre: '',
     obs: '', orInc: true, orTxt: ORIENTACOES_PADRAO,
     inexo: '', iporte: '', iobs: '', nass: false, nmot: '',
@@ -136,7 +141,6 @@ export function novaVistoria(perfil?: Partial<Vistoriador>, agora = new Date()):
     f, nat: [], chk: {}, danos: [], fotos: [],
     vist: { nome: perfil?.nome ?? '', registro: perfil?.registro ?? '', unidade: perfil?.unidade || 'Sabesp – OVMS' },
     sig: {},
-    mail: { to: '', cc: '', sub: '', body: '' },
   };
 }
 
@@ -175,6 +179,23 @@ export function nomeArquivo(v: Vistoria, interno: boolean): string {
 
 const digitos = (s: string) => s.replace(/\D/g, '');
 /** CPF só quando o texto tem apenas dígitos (e pontuação de CPF). RG fica como foi digitado. */
+/** Medida em metros com vírgula decimal: "0.35" → "0,35"; tira "m" e espaços. */
+export function mascaraMetros(s: string): string {
+  const t = s.trim().replace(/\s*m$/i, '').replace(/\./g, ',').replace(/[^\d,]/g, '');
+  const [i, ...d] = t.split(',');
+  return d.length ? `${i || '0'},${d.join('')}` : i;
+}
+/** Soleira como sai no PDF: "Abaixo do nível da via (soleira negativa) – desnível de 0,35 m". */
+export function soleiraTexto(f: Campos): string {
+  const r = ROTULO_SOLEIRA[f.sol] ?? f.sol;
+  return r && temDesnivel(f.sol) && f.solm?.trim() ? `${r} – desnível de ${f.solm.trim()} m` : r;
+}
+/** Completa com valores padrão os campos que não existiam quando o rascunho foi salvo. */
+export function hidratar(v: Vistoria): Vistoria {
+  v.f = { ...camposVazios(), ...v.f };
+  return v;
+}
+
 export function mascaraDoc(s: string): string {
   const t = s.trim();
   if (!/^[\d.\-\s]+$/.test(t)) return t;
@@ -198,8 +219,10 @@ export const emailValido = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s
 
 /** Conteúdo que o declarante lê antes de assinar e que sai no PDF do cliente (sem a parte interna e o e-mail). */
 export function conteudoDeclarante(v: Vistoria): string {
-  const { inexo: _a, iporte: _b, iobs: _c, nass: _d, nmot: _e, ...f } = v.f;
-  return JSON.stringify([f, v.nat, v.chk, v.danos, v.fotos.map(x => [x.id, x.leg]), v.vist]);
+  const { inexo: _a, iporte: _b, iobs: _c, nass: _d, nmot: _e, solm, ...f } = v.f;
+  /* o desnível só entra no resumo quando preenchido, para não invalidar assinaturas colhidas antes de o campo existir */
+  const g = solm?.trim() && temDesnivel(v.f.sol) ? { ...f, solm } : f;
+  return JSON.stringify([g, v.nat, v.chk, v.danos, v.fotos.map(x => [x.id, x.leg]), v.vist]);
 }
 /** FNV-1a 32 bits, suficiente para perceber mudança de conteúdo. */
 export function resumo(s: string): string {
@@ -227,6 +250,7 @@ export function validar(v: Vistoria): Pendencias {
   if (!f.end.trim() || !f.num.trim()) b.push('Informe o logradouro e o número do imóvel.');
   if (!v.sig.sv) b.push('Falta a assinatura do vistoriador.');
   if (f.demail.trim() && !emailValido(f.demail)) a.push('O e-mail do declarante parece inválido.');
+  if (temDesnivel(f.sol) && !f.solm?.trim()) a.push('Informe o desnível da soleira em metros.');
   if (!v.fotos.length) a.push('Nenhuma foto incluída.');
   if (!v.danos.length) a.push('Nenhum dano registrado.');
   if (v.sdInvalida && !f.nass) a.push('Os dados mudaram depois da assinatura do declarante: colha a assinatura de novo.');
@@ -235,24 +259,12 @@ export function validar(v: Vistoria): Pendencias {
   return { bloqueios: b, alertas: a };
 }
 
-/* ---------- e-mail ---------- */
+/* ---------- compartilhamento ---------- */
 
-export function assuntoEmail(v: Vistoria): string {
+/** Título que acompanha o PDF ao compartilhar. */
+export function tituloRelatorio(v: Vistoria): string {
   const f = v.f;
   return `Relatório de Vistoria Preliminar${f.os ? ' – OS ' + f.os : ''}${f.end ? ' – ' + logradouroNum(f) : ''}`;
-}
-export function corpoEmail(v: Vistoria): string {
-  const f = v.f;
-  const ass = [v.vist.nome, 'Divisão de Manutenção e Serviços de São José dos Campos – OVMS', 'Sabesp'].filter(Boolean).join('\n');
-  return `${f.dnome ? 'Prezado(a) Sr(a). ' + f.dnome + ',' : 'Prezado(a) Senhor(a),'}\n\n` +
-    `Encaminhamos em anexo o Relatório de Vistoria Preliminar realizada em ${br(f.dtv) || '__/__/____'} no imóvel situado à ${endereco(f) || '(endereço)'}${f.os ? ', referente à Ordem de Serviço nº ' + f.os : ''}.\n\n` +
-    'O relatório registra as condições constatadas no local e as informações prestadas na ocasião. A ocorrência será analisada pela Sabesp e o resultado da apuração será comunicado oportunamente.\n\n' +
-    `Permanecemos à disposição para esclarecimentos.\n\nAtenciosamente,\n\n${ass}`;
-}
-/** Atualiza assunto e corpo enquanto o usuário não os editou. */
-export function atualizarEmail(v: Vistoria) {
-  if (!v.mail.editSub) v.mail.sub = assuntoEmail(v);
-  if (!v.mail.editBody) v.mail.body = corpoEmail(v);
 }
 
 /* ---------- importação da v1 ---------- */
@@ -262,7 +274,7 @@ const V1_NAT = ['Retorno / refluxo de esgoto', 'Vazamento de água (rede, ramal 
 export interface FotoImportada { meta: FotoMeta; dataUrl: string }
 /** Converte o JSON do rascunho da v1 (chave `ovms-vistoria-prelim-v1`). As fotos voltam como data URL para o chamador gravar. */
 export function importarV1(json: unknown, agora = new Date()): { v: Vistoria; fotos: FotoImportada[] } {
-  const d = json as { f?: Record<string, unknown>; danos?: Dano[]; fotos?: { src: string; w: number; h: number; leg?: string }[]; sig?: Record<string, string>; edited?: Record<string, unknown> };
+  const d = json as { f?: Record<string, unknown>; danos?: Dano[]; fotos?: { src: string; w: number; h: number; leg?: string }[]; sig?: Record<string, string> };
   if (!d || typeof d !== 'object' || !d.f) throw new Error('Arquivo não parece um rascunho da versão 1.');
   const v = novaVistoria(undefined, agora);
   const src = d.f;
@@ -277,7 +289,6 @@ export function importarV1(json: unknown, agora = new Date()): { v: Vistoria; fo
   if (Array.isArray(src.nat)) v.nat = V1_NAT.filter((_, i) => (src.nat as boolean[])[i]);
   if (Array.isArray(src.chk)) (src.chk as string[]).forEach((s, i) => { if (s && CHK[i]) v.chk[CHK[i].t] = s; });
   v.danos = (d.danos ?? []).map(x => ({ ...novoDano(), ...x }));
-  v.mail = { to: String(src.eto ?? ''), cc: String(src.ecc ?? ''), sub: String(src.esub ?? ''), body: String(src.ebody ?? ''), editSub: !!d.edited?.esub, editBody: !!d.edited?.ebody };
   const fotos = (d.fotos ?? []).map(x => ({ meta: { id: novoId(), leg: x.leg ?? '', w: x.w, h: x.h }, dataUrl: x.src }));
   v.fotos = fotos.map(x => x.meta);
   const sigV1 = d.sig ?? {};
