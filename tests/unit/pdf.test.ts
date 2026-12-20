@@ -43,6 +43,10 @@ describe('relatório PDF', () => {
     expect(cli.txt).toContain(`Página ${cli.paginas} de ${cli.paginas}`);
   });
 
+  it('traz a idade do imóvel', () => {
+    expect(cli.txt).toContain('Idade do imóvel aproximadamente 25 anos');
+  });
+
   it('traz a soleira com o desnível em metros', () => {
     expect(cli.txt).toContain('Abaixo do nível da via (soleira negativa) – desnível de 0,35 m');
   });

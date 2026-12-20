@@ -55,6 +55,8 @@ export interface Campos {
   end: string; num: string; comp: string; bairro: string; mun: string; uso: string; tip: string; sol: string;
   /** desnível da soleira em relação à via, em metros (texto como digitado, vírgula decimal) */
   solm: string;
+  /** idade aproximada do imóvel, em anos (só dígitos) */
+  idade: string;
   nout: string; relato: string; oss: string;
   desc: string; pre: string;
   obs: string; orInc: boolean; orTxt: string;
@@ -125,7 +127,7 @@ export function camposVazios(): Campos {
   return {
     os: '', prot: '', dtv: '', hrv: '', dto: '', acomp: '',
     dnome: '', ddoc: '', dtel: '', demail: '', dvinc: '', dtit: '',
-    end: '', num: '', comp: '', bairro: '', mun: MUNICIPIO_PADRAO, uso: '', tip: '', sol: '', solm: '',
+    end: '', num: '', comp: '', bairro: '', mun: MUNICIPIO_PADRAO, uso: '', tip: '', idade: '', sol: '', solm: '',
     nout: '', relato: '', oss: '', desc: '', pre: '',
     obs: '', orInc: true, orTxt: ORIENTACOES_PADRAO,
     inexo: '', iporte: '', iobs: '', nass: false, nmot: '',
@@ -190,6 +192,12 @@ export function soleiraTexto(f: Campos): string {
   const r = ROTULO_SOLEIRA[f.sol] ?? f.sol;
   return r && temDesnivel(f.sol) && f.solm?.trim() ? `${r} – desnível de ${f.solm.trim()} m` : r;
 }
+/** Idade como sai no PDF: "aproximadamente 20 anos". */
+export function idadeTexto(idade: string | undefined): string {
+  const n = parseInt(idade ?? '', 10);
+  if (Number.isNaN(n)) return '';
+  return n < 1 ? 'menos de 1 ano' : `aproximadamente ${n} ${n === 1 ? 'ano' : 'anos'}`;
+}
 /** Completa com valores padrão os campos que não existiam quando o rascunho foi salvo. */
 export function hidratar(v: Vistoria): Vistoria {
   v.f = { ...camposVazios(), ...v.f };
@@ -219,9 +227,11 @@ export const emailValido = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s
 
 /** Conteúdo que o declarante lê antes de assinar e que sai no PDF do cliente (sem a parte interna e o e-mail). */
 export function conteudoDeclarante(v: Vistoria): string {
-  const { inexo: _a, iporte: _b, iobs: _c, nass: _d, nmot: _e, solm, ...f } = v.f;
-  /* o desnível só entra no resumo quando preenchido, para não invalidar assinaturas colhidas antes de o campo existir */
-  const g = solm?.trim() && temDesnivel(v.f.sol) ? { ...f, solm } : f;
+  const { inexo: _a, iporte: _b, iobs: _c, nass: _d, nmot: _e, solm, idade, ...f } = v.f;
+  /* campos criados depois da v2 só entram no resumo quando preenchidos, para não invalidar assinaturas colhidas antes */
+  const g: Record<string, unknown> = { ...f };
+  if (solm?.trim() && temDesnivel(v.f.sol)) g.solm = solm;
+  if (idade?.trim()) g.idade = idade;
   return JSON.stringify([g, v.nat, v.chk, v.danos, v.fotos.map(x => [x.id, x.leg]), v.vist]);
 }
 /** FNV-1a 32 bits, suficiente para perceber mudança de conteúdo. */

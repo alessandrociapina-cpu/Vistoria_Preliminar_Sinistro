@@ -3,7 +3,7 @@
 import { jsPDF } from 'jspdf';
 import { autoTable, type UserOptions } from 'jspdf-autotable';
 import {
-  CHK, RESSALVA, br, dataHora, endereco, extenso, naturezas, assinaturaDeclaranteValida, soleiraTexto,
+  CHK, RESSALVA, br, dataHora, endereco, extenso, naturezas, assinaturaDeclaranteValida, soleiraTexto, idadeTexto,
   type Assinatura, type Vistoria,
 } from '../model';
 
@@ -110,7 +110,7 @@ export function gerarRelatorio(v: Vistoria, o: OpcoesPdf): jsPDF {
   if (decl.some(r => r[1])) { sec('DECLARANTE'); kv(decl); }
 
   /* 3. Imóvel */
-  const imov: [string, string][] = [['Endereço', endereco(f)], ['Uso', f.uso], ['Tipologia', f.tip], ['Soleira em relação à via', soleiraTexto(f)]];
+  const imov: [string, string][] = [['Endereço', endereco(f)], ['Uso', f.uso], ['Tipologia', f.tip], ['Idade do imóvel', idadeTexto(f.idade)], ['Soleira em relação à via', soleiraTexto(f)]];
   if (imov.some(r => r[1])) { sec('IMÓVEL'); kv(imov); }
 
   /* 4. Ocorrência */

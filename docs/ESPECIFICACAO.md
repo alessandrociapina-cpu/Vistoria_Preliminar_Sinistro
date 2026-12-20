@@ -11,7 +11,7 @@ Um assistente em etapas, com barra de progresso no topo e uma barra fixa embaixo
 | 0 | Minhas vistorias | Lista das vistorias do aparelho (OS, endereço, data, status: rascunho / PDF gerado / enviado). Nova, retomar, duplicar, excluir |
 | 1 | Identificação | OS `os`, protocolo `prot`, data `dtv` e hora `hrv` da vistoria (preenchidas com o momento atual), data da ocorrência informada `dto`, vistoriador `vist`, acompanhante `acomp` |
 | 2 | Declarante | Nome `dnome`, RG/CPF `ddoc`, telefone `dtel`, e-mail `demail`, vínculo com o imóvel `dvinc`, código do cliente/titular `dtit` |
-| 3 | Imóvel | Logradouro `end`, número `num`, complemento `comp`, bairro `bairro`, município `mun` (padrão "São José dos Campos – SP"), uso `uso`, tipologia `tip`, soleira em relação à via `sol` e, quando acima ou abaixo da via (soleira positiva ou negativa), o desnível em metros `solm` |
+| 3 | Imóvel | Logradouro `end`, número `num`, complemento `comp`, bairro `bairro`, município `mun` (padrão "São José dos Campos – SP"), uso `uso`, tipologia `tip`, idade aproximada em anos `idade`, soleira em relação à via `sol` e, quando acima ou abaixo da via (soleira positiva ou negativa), o desnível em metros `solm` |
 | 4 | Ocorrência informada | Natureza (múltipla escolha), outra natureza `nout`, relato do declarante `relato`, OS relacionadas `oss` |
 | 5 | Constatações | Lista de verificação (Sim / Não / Não se aplica / Não verificado) e descrição técnica `desc` |
 | 6 | Danos | Lista de danos (tipo, local, descrição, quantidade/medida, situação) e condições preexistentes `pre` |
