@@ -36,7 +36,6 @@ export async function telaPerfil(raiz: HTMLElement) {
       h('h1', { class: 'etapa-tit' }, 'Meu perfil'),
       h('div', { class: 'etapa' },
         campo('nome', 'Nome', 'ex.: Eng. Nome Sobrenome'),
-        campo('registro', 'Registro profissional', 'ex.: CREA 0000000000-SP'),
         campo('unidade', 'Unidade', 'Sabesp – OVMS'),
         h('div', { class: 'cartao' },
           h('h3', null, 'Assinatura salva (opcional)'),

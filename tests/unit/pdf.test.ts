@@ -72,6 +72,7 @@ describe('relatório PDF', () => {
       expect(t).toContain(RESSALVA.slice(0, 60));
       expect(t).toContain('São José dos Campos, 18 de dezembro de 2026.');
       expect(t).toContain('Eng. Fulano de Tal');
+      expect(t).not.toContain('CREA');
       expect(t).toContain('Assinado na tela em 18/12/2026 09:42');
     }
   });

@@ -84,6 +84,7 @@ export interface Assinatura {
   hash?: string;
 }
 
+/** `registro` (CREA) não é mais pedido nem impresso; fica no tipo só para os rascunhos antigos. */
 export interface Vistoriador { nome: string; registro: string; unidade: string }
 
 export type Status = 'rascunho' | 'pdf' | 'enviada';
@@ -139,7 +140,7 @@ export function novaVistoria(perfil?: Partial<Vistoriador>, agora = new Date()):
   return {
     id: novoId(), v: 2, criadaEm: iso, atualizadaEm: iso, status: 'rascunho',
     f, nat: [], chk: {}, danos: [], fotos: [],
-    vist: { nome: perfil?.nome ?? '', registro: perfil?.registro ?? '', unidade: perfil?.unidade || 'Sabesp – OVMS' },
+    vist: { nome: perfil?.nome ?? '', registro: '', unidade: perfil?.unidade || 'Sabesp – OVMS' },
     sig: {},
   };
 }
@@ -162,7 +163,6 @@ export const dataHora = (iso?: string) => {
 export const logradouroNum = (f: Campos) => f.end + (f.end && f.num ? ', ' + f.num : '');
 export const endereco = (f: Campos) => [logradouroNum(f), f.comp, f.bairro, f.mun].map(s => s.trim()).filter(Boolean).join(' – ');
 
-export const vistoriadorLinha = (v: Vistoriador) => [v.nome, v.registro].filter(Boolean).join(' – ');
 
 export const naturezas = (v: Vistoria) =>
   NAT.filter(t => v.nat.includes(t)).map(t => (t === 'Outra' && v.f.nout.trim() ? 'Outra: ' + v.f.nout.trim() : t));

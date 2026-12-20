@@ -95,11 +95,10 @@ export function gerarRelatorio(v: Vistoria, o: OpcoesPdf): jsPDF {
   if (o.interno) { doc.setFont(FN, 'bold'); doc.setFontSize(9.5); doc.text('VIA INTERNA – NÃO ENCAMINHAR AO DECLARANTE', W / 2, y, { align: 'center' }); y += 5; }
 
   /* 1. Identificação */
-  const vistTxt = [v.vist.nome, v.vist.registro].filter(Boolean).join(' – ');
   const ident: [string, string][] = [
     ['Ordem de Serviço', f.os], ['Protocolo do sinistro', f.prot],
     ['Data e hora da vistoria', [br(f.dtv), f.hrv].filter(Boolean).join(' às ')],
-    ['Data da ocorrência informada', br(f.dto)], ['Vistoriador', vistTxt], ['Equipe Sabesp presente', f.acomp],
+    ['Data da ocorrência informada', br(f.dto)], ['Vistoriador', v.vist.nome], ['Equipe Sabesp presente', f.acomp],
   ];
   if (ident.some(r => r[1])) { sec('IDENTIFICAÇÃO'); kv(ident); }
 
@@ -189,7 +188,7 @@ export function gerarRelatorio(v: Vistoria, o: OpcoesPdf): jsPDF {
     if (nota) { doc.setFont(FN, 'normal'); doc.setFontSize(7); doc.setTextColor(90); doc.text(limpar(nota), x + sw / 2, sy + 28 + linhas.filter(Boolean).length * 3.8, { align: 'center' }); doc.setTextColor(20); }
   };
   const sv = v.sig.sv;
-  bloco(M, sv, [v.vist.nome || 'Vistoriador', v.vist.registro, v.vist.unidade], sv ? 'Assinado na tela em ' + dataHora(sv.em) : undefined);
+  bloco(M, sv, [v.vist.nome || 'Vistoriador', v.vist.unidade], sv ? 'Assinado na tela em ' + dataHora(sv.em) : undefined);
   const sdOk = assinaturaDeclaranteValida(v);
   bloco(M + sw + 14, sdOk ? v.sig.sd : undefined,
     [f.dnome || 'Declarante', 'Declarante', f.ddoc ? 'Documento: ' + f.ddoc : '', f.nass ? 'Não assinou' + (f.nmot.trim() ? ': ' + f.nmot.trim() : '') : ''],

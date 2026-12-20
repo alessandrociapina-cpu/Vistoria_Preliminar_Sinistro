@@ -37,14 +37,13 @@ test('vistoria completa no celular: preencher, assinar, gerar PDF, reabrir', asy
   // perfil
   await pg.getByRole('link', { name: /Perfil/ }).first().click();
   await preencher(pg, 'Nome', 'Eng. Fulano de Tal');
-  await preencher(pg, 'Registro profissional', 'CREA 0000000000-SP');
   await tela(pg, 'perfil');
   await pg.getByRole('link', { name: 'Vistorias' }).click();
 
   await pg.getByRole('button', { name: 'Nova vistoria' }).click();
   await expect(pg.locator('.etapa-tit')).toHaveText('Identificação');
   await preencher(pg, 'OS da vistoria', '2637881286');
-  await expect(pg.getByText('Eng. Fulano de Tal – CREA 0000000000-SP')).toBeVisible();
+  await expect(pg.getByText('Eng. Fulano de Tal', { exact: true })).toBeVisible();
   await tela(pg, 'etapa1');
   await proximo(pg);
 

@@ -178,7 +178,7 @@ export const ETAPAS: Etapa[] = [
 
 function vistoriadorResumo(ctx: Ctx) {
   const v = ctx.v;
-  const linha = [v.vist.nome, v.vist.registro].filter(Boolean).join(' – ');
+  const linha = v.vist.nome;
   return h('div', { class: 'campo' },
     h('span', { class: 'rotulo' }, 'Vistoriador'),
     h('div', { class: 'quadro' },
@@ -187,7 +187,7 @@ function vistoriadorResumo(ctx: Ctx) {
         type: 'button', class: 'btn mini', onclick: async () => {
           const p = await lerPerfil();
           if (!p?.nome) { location.hash = '#/perfil'; return; }
-          v.vist = { nome: p.nome, registro: p.registro, unidade: p.unidade };
+          v.vist = { nome: p.nome, registro: '', unidade: p.unidade };
           ctx.mudou(); ctx.redesenhar(); aviso('Vistoriador atualizado pelo perfil.', 'ok');
         },
       }, 'Usar meu perfil')));
@@ -275,7 +275,7 @@ async function etapaAssinaturas(ctx: Ctx): Promise<HTMLElement> {
   const sv = v.sig.sv;
   const blocoV = h('div', { class: 'cartao' },
     h('h3', null, 'Vistoriador'),
-    h('p', null, [v.vist.nome, v.vist.registro].filter(Boolean).join(' – ') || 'Defina o vistoriador na etapa 1.'),
+    h('p', null, v.vist.nome || 'Defina o vistoriador na etapa 1.'),
     quadroAssinatura(sv?.img, sv ? 'Assinado em ' + dataHora(sv.em) : undefined),
     h('div', { class: 'grade' },
       h('button', { type: 'button', class: 'btn pri grande', onclick: assinarVistoriador }, icone('caneta'), sv ? 'Assinar de novo' : 'Assinar'),

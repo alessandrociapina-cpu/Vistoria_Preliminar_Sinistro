@@ -56,7 +56,7 @@ Não há envio por e-mail na v2: o PDF sai pelo compartilhamento do celular (§5
 - Tocar em "Assinar" abre uma tela que ocupa a janela inteira, sem a API de tela cheia (o Chrome mostra um aviso por cima da área de assinatura), de preferência na horizontal (sugerir girar o aparelho; não depender disso).
 - Fundo branco, traço preto com espessura proporcional à velocidade (estilo `signature_pad`), botões **Desfazer**, **Limpar** e **Confirmar**.
 - Ao confirmar: guardar PNG/JPEG recortado ao contorno do traço, com data e hora da assinatura.
-- Abaixo da assinatura, no PDF: nome em negrito e a qualificação (vistoriador: CREA e "Sabesp – OVMS"; declarante: "Declarante" e documento, se informado).
+- Abaixo da assinatura, no PDF: nome em negrito e a qualificação (vistoriador: unidade "Sabesp – OVMS", sem CREA; declarante: "Declarante" e documento, se informado).
 - O declarante assina **depois de ver o resumo** do que foi registrado. Antes de abrir a tela de assinatura, mostrar a ele uma tela de leitura com os dados principais, os danos e a ressalva.
 - Se os dados forem alterados depois da assinatura do declarante, avisar e pedir nova assinatura.
 

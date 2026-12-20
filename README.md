@@ -11,7 +11,7 @@ Aplicativo (PWA) para celular que registra a vistoria preliminar de sinistro no 
 
 1. Abra o endereço publicado no Chrome (Android) ou Safari (iPhone).
 2. Android: menu ⋮ → **Instalar app**. iPhone: Compartilhar → **Adicionar à Tela de Início**.
-3. Em **Perfil**, informe nome, registro profissional e, se quiser, salve sua assinatura.
+3. Em **Perfil**, informe nome, unidade e, se quiser, salve sua assinatura.
 4. **Nova vistoria** → siga as 10 etapas → em **Revisão e envio**, toque em **Gerar e compartilhar**.
 
 O compartilhamento abre a lista de apps do celular (WhatsApp, Gmail, Drive…) com o PDF já anexado. Num aparelho sem compartilhamento de arquivos, o PDF é baixado.
