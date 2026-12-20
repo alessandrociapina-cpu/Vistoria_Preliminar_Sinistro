@@ -5,7 +5,11 @@ import pkg from './package.json' with { type: 'json' };
 export default defineConfig({
   // caminhos relativos: funciona em GitHub Pages (/repositorio/) ou em qualquer pasta
   base: './',
-  define: { __VERSAO__: JSON.stringify(pkg.version) },
+  define: {
+    // "Versão 2.5 | Última atualização: dd/mm/aaaa", como nos outros apps da OVMS; a data é a do build (publicação)
+    __VERSAO__: JSON.stringify(pkg.version.split('.').slice(0, 2).join('.')),
+    __ATUALIZACAO__: JSON.stringify(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' }).format(new Date())),
+  },
   build: { target: 'es2022', chunkSizeWarningLimit: 1200 },
   plugins: [
     VitePWA({

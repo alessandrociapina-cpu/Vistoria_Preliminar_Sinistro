@@ -26,6 +26,9 @@ function anexar(el: Node, filhos: Filho[]) {
 
 export const $ = <T extends Element = HTMLElement>(sel: string, raiz: ParentNode = document) => raiz.querySelector<T>(sel);
 
+/** Linha de versão, no mesmo formato dos outros apps da OVMS. */
+export const versaoInfo = () => h('p', { class: 'versao-info' }, `Versão ${__VERSAO__} | Última atualização: ${__ATUALIZACAO__}`);
+
 /** Ícones em SVG, traço grosso para ler no sol. */
 const I: Record<string, string> = {
   voltar: '<path d="M15 5l-7 7 7 7"/>',

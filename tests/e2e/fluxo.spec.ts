@@ -32,6 +32,7 @@ test('vistoria completa no celular: preencher, assinar, gerar PDF, reabrir', asy
 
   await pg.goto('./');
   await expect(pg.getByRole('button', { name: 'Nova vistoria' })).toBeVisible();
+  await expect(pg.locator('.versao-info')).toHaveText(/^Versão \d+\.\d+ \| Última atualização: \d{2}\/\d{2}\/\d{4}$/);
   await tela(pg, 'lista-vazia');
 
   // perfil

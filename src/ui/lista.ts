@@ -2,7 +2,7 @@
 import { br, dataHora, endereco, importarV1, novaVistoria, novoId, type Vistoria } from '../model';
 import { antigasEnviadas, duplicar, excluir, lerAjustes, lerPerfil, listar, obterFoto, salvar, salvarFoto } from '../store';
 import { baixar } from '../envio';
-import { aviso, confirmar, h, icone } from './dom';
+import { aviso, confirmar, h, icone, versaoInfo } from './dom';
 
 const STATUS: Record<Vistoria['status'], string> = { rascunho: 'Rascunho', pdf: 'PDF gerado', enviada: 'Enviada' };
 
@@ -54,6 +54,7 @@ export async function telaLista(raiz: HTMLElement) {
         h('h1', null, 'Vistoria preliminar', h('small', null, 'de sinistro · OVMS')),
         h('a', { href: '#/perfil', class: 'btn mini', 'aria-label': 'Perfil e ajustes' }, icone('usuario', 20), 'Perfil'))),
     h('main', { class: 'conteudo' },
+      versaoInfo(),
       !perfil?.nome ? h('a', { href: '#/perfil', class: 'pend alerta bloco' }, icone('usuario', 20), h('span', null, h('strong', null, 'Configure seu perfil. '), 'Nome e assinatura saem em todas as vistorias.')) : null,
       antigas.length ? h('div', { class: 'pend alerta' },
         h('p', null, icone('alerta', 20), `${antigas.length} vistoria(s) enviada(s) há mais de ${aj.diasApagar} dias continuam neste aparelho com dados pessoais.`),
