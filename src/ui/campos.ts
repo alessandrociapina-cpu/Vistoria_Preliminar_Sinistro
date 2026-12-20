@@ -4,7 +4,7 @@ import { botaoDitado, h, icone } from './dom';
 
 export interface Ctx {
   v: Vistoria;
-  /** registra a alteração: atualiza e-mail automático, confere assinatura, agenda o salvamento */
+  /** registra a alteração: confere a assinatura, agenda o salvamento */
   mudou(): void;
   /** redesenha a etapa atual */
   redesenhar(): void;

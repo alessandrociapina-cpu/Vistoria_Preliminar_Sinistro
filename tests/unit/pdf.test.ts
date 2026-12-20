@@ -33,12 +33,18 @@ describe('relatório PDF', () => {
   });
 
   it('tem cabeçalho, título, rodapé e numeração de páginas', () => {
+    expect(cli.txt).toContain('COMPANHIA DE SANEAMENTO BÁSICO DO ESTADO DE SÃO PAULO');
     expect(cli.txt).toContain('Companhia de Saneamento Básico do Estado de São Paulo – Sabesp');
-    expect(cli.txt).toContain('Divisão de Manutenção e Serviços de São José dos Campos – OVMS');
+    expect(cli.txt).toContain('Divisão de Manutenção e Serviços São José dos Campos – OVMS');
+    expect(cli.txt).toContain('www.sabesp.com.br');
     expect(cli.txt).toContain('RELATÓRIO DE VISTORIA PRELIMINAR DE SINISTRO');
     expect(cli.txt).toContain('OS nº 2637881286 – Vistoria em 18/12/2026');
     expect(cli.txt).toContain('Av. Heitor Villa Lobos, 1229');
     expect(cli.txt).toContain(`Página ${cli.paginas} de ${cli.paginas}`);
+  });
+
+  it('traz a soleira com o desnível em metros', () => {
+    expect(cli.txt).toContain('Abaixo do nível da via (soleira negativa) – desnível de 0,35 m');
   });
 
   it('escreve m² e outros caracteres Unicode (C-01)', () => {
@@ -66,6 +72,7 @@ describe('relatório PDF', () => {
       expect(t).toContain(RESSALVA.slice(0, 60));
       expect(t).toContain('São José dos Campos, 18 de dezembro de 2026.');
       expect(t).toContain('Eng. Fulano de Tal');
+      expect(t).not.toContain('CREA');
       expect(t).toContain('Assinado na tela em 18/12/2026 09:42');
     }
   });

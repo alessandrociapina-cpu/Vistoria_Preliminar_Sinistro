@@ -1,13 +1,13 @@
 /* As etapas do formulário (1 a 10). */
 import {
-  CHK, CHK_OPC, NAT, NEXO, ORIENTACOES_PADRAO, PORTE, SIT_DANO, SOLEIRA, TIPOLOGIA, TIPO_DANO, USO, VINCULO,
-  assinaturaDeclaranteValida, br, conteudoDeclarante, dataHora, emailValido, endereco, mascaraDoc, mascaraTel,
-  naturezas, nomeArquivo, novoDano, novoId, resumo, validar, RESSALVA, type Vistoria,
+  CHK, CHK_OPC, NAT, NEXO, ORIENTACOES_PADRAO, PORTE, ROTULO_SOLEIRA, SIT_DANO, SOLEIRA, TIPOLOGIA, TIPO_DANO, USO, VINCULO,
+  assinaturaDeclaranteValida, br, conteudoDeclarante, mascaraMetros, temDesnivel, dataHora, endereco, mascaraDoc, mascaraTel,
+  naturezas, nomeArquivo, tituloRelatorio, novoDano, novoId, resumo, validar, RESSALVA, type Vistoria,
 } from '../model';
 import { excluirFoto, lerAjustes, lerPerfil, obterFoto, salvar, salvarFoto } from '../store';
 import { posicaoAtual, processarFoto } from '../fotos';
 import { montarPdf } from '../pdf/navegador';
-import { abrir, baixar, compartilhar, LIMITE_ALERTA, podeCompartilharArquivo, preabrir } from '../envio';
+import { abrir, compartilhar, LIMITE_ALERTA, podeCompartilharArquivo, preabrir } from '../envio';
 import { abrirAssinatura } from './assinatura';
 import { area, autoAltura, escolha, escolhaCampo, grupo, interruptor, multipla, texto, type Ctx } from './campos';
 import { aviso, botaoDitado, confirmar, h, icone } from './dom';
@@ -16,6 +16,23 @@ export interface Etapa { titulo: string; curto: string; sub: string; feita(v: Vi
 
 const secao = (...filhos: (Node | null | false)[]) => h('div', { class: 'etapa' }, ...filhos);
 const grade = (...filhos: Node[]) => h('div', { class: 'grade' }, ...filhos);
+
+/** Soleira: ao marcar acima ou abaixo da via, abre o campo do desnível em metros. */
+function soleira(ctx: Ctx) {
+  const medida = h('div', { class: 'desnivel' },
+    texto(ctx, 'solm', 'Desnível entre a soleira e a via (m)', {
+      inputmode: 'decimal', placeholder: 'ex.: 0,30', mascara: mascaraMetros,
+      dica: 'Medida em metros. Use vírgula: 0,30 m = 30 cm.',
+    }));
+  const mostrar = () => { medida.hidden = !temDesnivel(ctx.v.f.sol); };
+  mostrar();
+  return h('div', null,
+    escolha('Soleira em relação à via', SOLEIRA, () => ctx.v.f.sol, s => {
+      ctx.v.f.sol = s; mostrar(); ctx.mudou();
+      if (!medida.hidden && !ctx.v.f.solm) medida.querySelector('input')?.focus();
+    }, { colunas: 1, curtos: ROTULO_SOLEIRA }),
+    medida);
+}
 
 export const ETAPAS: Etapa[] = [
   {
@@ -41,7 +58,7 @@ export const ETAPAS: Etapa[] = [
         texto(ctx, 'ddoc', 'RG ou CPF', { inputmode: 'numeric', dica: 'Só números vira CPF com pontos automaticamente. RG com letra: digite como está no documento.', mascara: mascaraDoc })),
       grupo('Contato',
         texto(ctx, 'dtel', 'Telefone', { tipo: 'tel', inputmode: 'tel', placeholder: '(12) 99999-0000', mascara: mascaraTel }),
-        texto(ctx, 'demail', 'E-mail (para enviar o relatório)', { tipo: 'email', inputmode: 'email' })),
+        texto(ctx, 'demail', 'E-mail', { tipo: 'email', inputmode: 'email' })),
       grupo('Relação com o imóvel',
         escolhaCampo(ctx, 'dvinc', 'Vínculo', VINCULO, { colunas: 2 }),
         texto(ctx, 'dtit', 'Código do cliente / titular da ligação', { inputmode: 'numeric' }))),
@@ -59,7 +76,7 @@ export const ETAPAS: Etapa[] = [
       grupo('Características',
         escolhaCampo(ctx, 'uso', 'Uso', USO, { colunas: 2 }),
         escolhaCampo(ctx, 'tip', 'Tipologia', TIPOLOGIA, { colunas: 2 }),
-        escolhaCampo(ctx, 'sol', 'Soleira em relação à via', SOLEIRA, { colunas: 1 }))),
+        soleira(ctx))),
   },
   {
     titulo: 'Ocorrência informada', curto: 'Ocorrência', sub: 'O que o declarante relata, com as palavras dele.', feita: v => !!(v.nat.length || v.f.relato),
@@ -161,7 +178,7 @@ export const ETAPAS: Etapa[] = [
 
 function vistoriadorResumo(ctx: Ctx) {
   const v = ctx.v;
-  const linha = [v.vist.nome, v.vist.registro].filter(Boolean).join(' – ');
+  const linha = v.vist.nome;
   return h('div', { class: 'campo' },
     h('span', { class: 'rotulo' }, 'Vistoriador'),
     h('div', { class: 'quadro' },
@@ -170,7 +187,7 @@ function vistoriadorResumo(ctx: Ctx) {
         type: 'button', class: 'btn mini', onclick: async () => {
           const p = await lerPerfil();
           if (!p?.nome) { location.hash = '#/perfil'; return; }
-          v.vist = { nome: p.nome, registro: p.registro, unidade: p.unidade };
+          v.vist = { nome: p.nome, registro: '', unidade: p.unidade };
           ctx.mudou(); ctx.redesenhar(); aviso('Vistoriador atualizado pelo perfil.', 'ok');
         },
       }, 'Usar meu perfil')));
@@ -258,7 +275,7 @@ async function etapaAssinaturas(ctx: Ctx): Promise<HTMLElement> {
   const sv = v.sig.sv;
   const blocoV = h('div', { class: 'cartao' },
     h('h3', null, 'Vistoriador'),
-    h('p', null, [v.vist.nome, v.vist.registro].filter(Boolean).join(' – ') || 'Defina o vistoriador na etapa 1.'),
+    h('p', null, v.vist.nome || 'Defina o vistoriador na etapa 1.'),
     quadroAssinatura(sv?.img, sv ? 'Assinado em ' + dataHora(sv.em) : undefined),
     h('div', { class: 'grade' },
       h('button', { type: 'button', class: 'btn pri grande', onclick: assinarVistoriador }, icone('caneta'), sv ? 'Assinar de novo' : 'Assinar'),
@@ -340,7 +357,7 @@ async function etapaRevisao(ctx: Ctx): Promise<HTMLElement> {
     aviso('Gerando PDF…', 'info', 10000);
     try {
       const blob = await montarPdf(v, interno);
-      if (blob.size > LIMITE_ALERTA && !(await confirmar('PDF grande', `O PDF tem ${(blob.size / 1048576).toFixed(1)} MB. O Gmail aceita até 25 MB, mas alguns e-mails recusam arquivos acima de 15 MB. Continuar?`, 'Continuar'))) return null;
+      if (blob.size > LIMITE_ALERTA && !(await confirmar('PDF grande', `O PDF tem ${(blob.size / 1048576).toFixed(1)} MB. Alguns apps (e-mail, WhatsApp) podem recusar arquivos acima de 15 MB. Continuar?`, 'Continuar'))) return null;
       if (!interno && v.status === 'rascunho') { v.status = 'pdf'; v.pdfEm = new Date().toISOString(); ctx.mudou(); }
       aviso(`PDF pronto (${(blob.size / 1048576).toFixed(1)} MB).`, 'ok');
       return blob;
@@ -349,17 +366,16 @@ async function etapaRevisao(ctx: Ctx): Promise<HTMLElement> {
       return null;
     }
   };
-  const destino = () => ({ ...v.mail, to: v.mail.to || v.f.demail });
   const enviar = async (interno: boolean) => {
     const blob = await gerar(interno);
     if (!blob) return;
     const nome = nomeArquivo(v, interno);
     try {
-      const r = await compartilhar(blob, nome, interno ? { to: '', cc: '', sub: v.mail.sub + ' (via interna)', body: '' } : destino(),
-        () => confirmar('PDF pronto', 'Toque em Compartilhar para escolher o app (Gmail, Outlook, WhatsApp…).', 'Compartilhar'));
+      const r = await compartilhar(blob, nome, tituloRelatorio(v) + (interno ? ' (via interna)' : ''),
+        () => confirmar('PDF pronto', 'Toque em Compartilhar para escolher o app (WhatsApp, Gmail, Drive…).', 'Compartilhar'));
       if (r === 'cancelado') { aviso('Compartilhamento cancelado.'); return; }
-      if (!interno) { v.status = 'enviada'; v.enviadaEm = new Date().toISOString(); ctx.mudou(); await salvar(v); ctx.redesenhar(); }
-      aviso(r === 'compartilhado' ? 'Compartilhado. Assunto e mensagem copiados: cole no e-mail se o app não preencher.' : 'PDF baixado. Anexe-o ao e-mail que foi aberto.', 'ok', 7000);
+      if (!interno && r === 'compartilhado') { v.status = 'enviada'; v.enviadaEm = new Date().toISOString(); ctx.mudou(); await salvar(v); ctx.redesenhar(); }
+      aviso(r === 'compartilhado' ? 'PDF compartilhado.' : 'PDF baixado: ' + nome, 'ok', 6000);
     } catch (e) { aviso('Não foi possível compartilhar: ' + (e as Error).message, 'erro', 8000); }
   };
   const ver = async (interno: boolean) => {
@@ -368,18 +384,7 @@ async function etapaRevisao(ctx: Ctx): Promise<HTMLElement> {
     const b = await gerar(interno);
     if (b) abrir(b, nomeArquivo(v, interno), aba); else aba?.close();
   };
-  const salvarArq = async (interno: boolean) => { const b = await gerar(interno); if (b) baixar(b, nomeArquivo(v, interno)); };
 
-  const email = h('details', { class: 'cartao' },
-    h('summary', null, icone('envelope'), 'E-mail (assunto e mensagem)'),
-    h('div', { class: 'campo' }, h('label', { for: 'eto' }, 'Para'), h('input', { id: 'eto', type: 'email', inputmode: 'email', placeholder: v.f.demail || 'e-mail do declarante', value: v.mail.to, oninput: (e: Event) => { v.mail.to = (e.target as HTMLInputElement).value; ctx.mudou(); } })),
-    h('div', { class: 'campo' }, h('label', { for: 'ecc' }, 'Cópia (opcional)'), h('input', { id: 'ecc', type: 'email', inputmode: 'email', value: v.mail.cc, oninput: (e: Event) => { v.mail.cc = (e.target as HTMLInputElement).value; ctx.mudou(); } })),
-    h('div', { class: 'campo' }, h('label', { for: 'esub' }, 'Assunto'), h('input', { id: 'esub', value: v.mail.sub, oninput: (e: Event) => { v.mail.sub = (e.target as HTMLInputElement).value; v.mail.editSub = true; ctx.mudou(); } })),
-    (() => { const t = h('textarea', { id: 'ebody', rows: 10, oninput: (e: Event) => { v.mail.body = (e.target as HTMLTextAreaElement).value; v.mail.editBody = true; ctx.mudou(); } }); t.value = v.mail.body; return h('div', { class: 'campo' }, h('label', { for: 'ebody' }, 'Mensagem'), t); })(),
-    h('button', { type: 'button', class: 'btn mini', onclick: () => { v.mail.editSub = v.mail.editBody = false; ctx.mudou(); ctx.redesenhar(); } }, 'Voltar ao texto automático'),
-    h('p', { class: 'nota' }, 'Assunto e mensagem se montam com os dados enquanto você não os edita.'));
-
-  const para = destino().to;
   return secao(
     h('p', { class: 'situacao' }, h('strong', null, 'Situação: '), situacao),
     lista(pend.bloqueios, 'bloq', 'Impede gerar o PDF'),
@@ -387,17 +392,13 @@ async function etapaRevisao(ctx: Ctx): Promise<HTMLElement> {
     !pend.bloqueios.length && !pend.alertas.length ? h('p', { class: 'pend ok' }, icone('ok', 20), 'Tudo preenchido.') : null,
     h('div', { class: 'cartao' },
       h('h3', null, 'PDF do cliente'),
-      h('p', { class: 'nota' }, para ? `Para: ${para}${emailValido(para) ? '' : ' (e-mail inválido)'}` : 'Sem e-mail do declarante: escolha o destinatário no app que abrir.'),
-      h('button', { type: 'button', class: 'btn pri grande', onclick: () => enviar(false) }, icone(temShare ? 'compartilhar' : 'envelope'), temShare ? 'Gerar e compartilhar' : 'Baixar e abrir e-mail'),
-      h('div', { class: 'grade' },
-        h('button', { type: 'button', class: 'btn', onclick: () => ver(false) }, icone('olho'), 'Ver PDF'),
-        h('button', { type: 'button', class: 'btn', onclick: () => salvarArq(false) }, icone('baixar'), 'Baixar'))),
+      h('p', { class: 'nota' }, temShare ? 'Gera o PDF e abre o compartilhamento do celular: escolha WhatsApp, Gmail, Drive…' : 'Este aparelho não compartilha arquivos: o PDF será baixado.'),
+      h('button', { type: 'button', class: 'btn pri grande', onclick: () => enviar(false) }, icone(temShare ? 'compartilhar' : 'baixar'), temShare ? 'Gerar e compartilhar' : 'Gerar e baixar'),
+      h('button', { type: 'button', class: 'btn', onclick: () => ver(false) }, icone('olho'), 'Ver PDF antes')),
     h('div', { class: 'cartao' },
       h('h3', null, 'PDF interno'),
       h('p', { class: 'nota' }, 'Com a avaliação preliminar. Não encaminhar ao declarante.'),
       h('div', { class: 'grade' },
-        temShare ? h('button', { type: 'button', class: 'btn', onclick: () => enviar(true) }, icone('compartilhar'), 'Compartilhar') : null,
-        h('button', { type: 'button', class: 'btn', onclick: () => ver(true) }, icone('olho'), 'Ver PDF'),
-        h('button', { type: 'button', class: 'btn', onclick: () => salvarArq(true) }, icone('baixar'), 'Baixar'))),
-    email);
+        h('button', { type: 'button', class: 'btn', onclick: () => enviar(true) }, icone(temShare ? 'compartilhar' : 'baixar'), temShare ? 'Compartilhar' : 'Baixar'),
+        h('button', { type: 'button', class: 'btn', onclick: () => ver(true) }, icone('olho'), 'Ver PDF'))));
 }

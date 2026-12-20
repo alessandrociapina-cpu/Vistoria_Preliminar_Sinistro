@@ -37,21 +37,20 @@ test('vistoria completa no celular: preencher, assinar, gerar PDF, reabrir', asy
   // perfil
   await pg.getByRole('link', { name: /Perfil/ }).first().click();
   await preencher(pg, 'Nome', 'Eng. Fulano de Tal');
-  await preencher(pg, 'Registro profissional', 'CREA 0000000000-SP');
   await tela(pg, 'perfil');
   await pg.getByRole('link', { name: 'Vistorias' }).click();
 
   await pg.getByRole('button', { name: 'Nova vistoria' }).click();
   await expect(pg.locator('.etapa-tit')).toHaveText('Identificação');
   await preencher(pg, 'OS da vistoria', '2637881286');
-  await expect(pg.getByText('Eng. Fulano de Tal – CREA 0000000000-SP')).toBeVisible();
+  await expect(pg.getByText('Eng. Fulano de Tal', { exact: true })).toBeVisible();
   await tela(pg, 'etapa1');
   await proximo(pg);
 
   await preencher(pg, 'Nome completo', 'Maria Aparecida dos Santos');
   await preencher(pg, 'RG ou CPF', '12345678900');
   await preencher(pg, 'Telefone', '12999990000');
-  await preencher(pg, 'E-mail (para enviar o relatório)', 'maria@example.com');
+  await preencher(pg, 'E-mail', 'maria@example.com');
   await pg.getByRole('radio', { name: 'Proprietário(a)' }).click();
   await expect(pg.getByLabel('RG ou CPF', { exact: true })).toHaveValue('123.456.789-00');
   await expect(pg.getByLabel('Telefone', { exact: true })).toHaveValue('(12) 99999-0000');
@@ -62,7 +61,13 @@ test('vistoria completa no celular: preencher, assinar, gerar PDF, reabrir', asy
   await preencher(pg, 'Número', '351');
   await preencher(pg, 'Bairro', 'Jardim Oriente');
   await pg.getByRole('radio', { name: 'Residencial' }).click();
+  await expect(pg.getByLabel('Desnível entre a soleira e a via (m)')).toBeHidden();
   await pg.getByRole('radio', { name: 'Abaixo do nível da via (soleira negativa)' }).click();
+  await preencher(pg, 'Desnível entre a soleira e a via (m)', '0.35');
+  await pg.getByLabel('Número').focus();
+  await expect(pg.getByLabel('Desnível entre a soleira e a via (m)')).toHaveValue('0,35');
+  await pg.getByText('Soleira em relação à via').scrollIntoViewIfNeeded();
+  await pg.evaluate(() => scrollBy(0, 120));
   await tela(pg, 'etapa3');
   await proximo(pg);
 
@@ -101,7 +106,7 @@ test('vistoria completa no celular: preencher, assinar, gerar PDF, reabrir', asy
   // assinaturas
   await tela(pg, 'etapa9-antes');
   await pg.getByRole('button', { name: 'Assinar', exact: true }).click();
-  await tela(pg, 'assinatura-tela-cheia');
+  await tela(pg, 'assinatura');
   await assinar(pg);
   await pg.getByRole('button', { name: 'Mostrar resumo e assinar' }).click();
   await expect(pg.getByRole('heading', { name: 'Confira antes de assinar' })).toBeVisible();
@@ -127,7 +132,9 @@ test('vistoria completa no celular: preencher, assinar, gerar PDF, reabrir', asy
   await expect(pg.locator('.etapa-tit')).toHaveText('Revisão e envio');
   await expect(pg.locator('.pend.bloq')).toHaveCount(0);
   await tela(pg, 'etapa10');
-  const [dl] = await Promise.all([pg.waitForEvent('download'), pg.locator('.cartao').filter({ hasText: 'PDF do cliente' }).getByRole('button', { name: 'Baixar', exact: true }).click()]);
+  // sem opção de e-mail: só gerar e compartilhar (aqui, sem compartilhamento de arquivos, gerar e baixar)
+  await expect(pg.getByText('E-mail (assunto e mensagem)')).toHaveCount(0);
+  const [dl] = await Promise.all([pg.waitForEvent('download'), pg.locator('.cartao').filter({ hasText: 'PDF do cliente' }).getByRole('button', { name: 'Gerar e baixar' }).click()]);
   expect(dl.suggestedFilename()).toBe('Vistoria Preliminar OS 2637881286 - Rua das Chacaras 351.pdf');
   const destino = resolve(RAIZ, 'tests/saida/e2e-cliente.pdf');
   await dl.saveAs(destino);
@@ -164,9 +171,8 @@ test('assinatura com o celular deitado preserva o traço ao girar', async ({ pag
   await pg.mouse.move(b.x + 40, b.y + b.height / 2); await pg.mouse.down();
   for (let i = 0; i < 20; i++) await pg.mouse.move(b.x + 40 + i * 12, b.y + b.height / 2 + (i % 2 ? 30 : -30), { steps: 3 });
   await pg.mouse.up();
-  // o navegador de teste entrou em tela cheia; sai dela para simular o giro mudando o tamanho
-  await pg.evaluate(() => document.fullscreenElement && document.exitFullscreen());
-  await pg.waitForTimeout(200);
+  // sem tela cheia: evita o aviso do Chrome por cima da área de assinatura
+  expect(await pg.evaluate(() => !!document.fullscreenElement)).toBe(false);
   await pg.setViewportSize({ width: 844, height: 390 });
   await pg.waitForTimeout(400);
   b = (await c.boundingBox())!;

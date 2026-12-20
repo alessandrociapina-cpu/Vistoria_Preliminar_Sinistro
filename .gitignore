@@ -5,8 +5,6 @@ dev-dist/
 *.log
 # fonte licenciada: nunca versionar
 assets/fonts/tahoma*.ttf
-# logo da Sabesp: aguardando confirmação para versionar em repositório público
-assets/logo_sabesp.jpg
 # dados reais de vistoria
 vistorias/
 saida/

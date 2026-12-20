@@ -54,7 +54,7 @@ export async function telaLista(raiz: HTMLElement) {
         h('h1', null, 'Vistoria preliminar', h('small', null, 'de sinistro · OVMS')),
         h('a', { href: '#/perfil', class: 'btn mini', 'aria-label': 'Perfil e ajustes' }, icone('usuario', 20), 'Perfil'))),
     h('main', { class: 'conteudo' },
-      !perfil?.nome ? h('a', { href: '#/perfil', class: 'pend alerta bloco' }, icone('usuario', 20), h('span', null, h('strong', null, 'Configure seu perfil. '), 'Nome, registro profissional e assinatura saem em todas as vistorias.')) : null,
+      !perfil?.nome ? h('a', { href: '#/perfil', class: 'pend alerta bloco' }, icone('usuario', 20), h('span', null, h('strong', null, 'Configure seu perfil. '), 'Nome e assinatura saem em todas as vistorias.')) : null,
       antigas.length ? h('div', { class: 'pend alerta' },
         h('p', null, icone('alerta', 20), `${antigas.length} vistoria(s) enviada(s) há mais de ${aj.diasApagar} dias continuam neste aparelho com dados pessoais.`),
         h('button', {

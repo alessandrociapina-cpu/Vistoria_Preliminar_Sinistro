@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { mascaraDoc, mascaraTel, nomeArquivo, novaVistoria, validar, importarV1, conferirAssinaturaDeclarante, resumo, conteudoDeclarante, atualizarEmail } from '../../src/model';
+import { mascaraDoc, mascaraTel, nomeArquivo, novaVistoria, validar, importarV1, conferirAssinaturaDeclarante, resumo, conteudoDeclarante, tituloRelatorio, mascaraMetros, soleiraTexto, hidratar } from '../../src/model';
 import { antigasEnviadas } from '../../src/store';
 import { vistoriaExemplo } from './fixture';
 
@@ -57,16 +57,9 @@ describe('assinatura do declarante', () => {
   });
 });
 
-describe('e-mail automático', () => {
-  it('monta assunto e corpo e respeita a edição manual', () => {
-    const v = vistoriaExemplo();
-    atualizarEmail(v);
-    expect(v.mail.sub).toBe('Relatório de Vistoria Preliminar – OS 2637881286 – Rua das Chácaras, 351');
-    expect(v.mail.body).toContain('Prezado(a) Sr(a). Maria Aparecida dos Santos,');
-    expect(v.mail.body).toContain('Eng. Fulano de Tal');
-    v.mail.sub = 'meu assunto'; v.mail.editSub = true; v.f.os = '1';
-    atualizarEmail(v);
-    expect(v.mail.sub).toBe('meu assunto');
+describe('compartilhamento', () => {
+  it('monta o título com OS e endereço', () => {
+    expect(tituloRelatorio(vistoriaExemplo())).toBe('Relatório de Vistoria Preliminar – OS 2637881286 – Rua das Chácaras, 351');
   });
 });
 
@@ -100,5 +93,35 @@ describe('lembrete LGPD', () => {
     const b = vistoriaExemplo(); b.status = 'enviada'; b.enviadaEm = new Date().toISOString();
     const c = vistoriaExemplo();
     expect(antigasEnviadas([a, b, c], 30)).toEqual([a]);
+  });
+});
+
+describe('soleira', () => {
+  it('normaliza a medida em metros', () => {
+    expect(mascaraMetros('0.35')).toBe('0,35');
+    expect(mascaraMetros(' 1,2 m')).toBe('1,2');
+    expect(mascaraMetros('.5')).toBe('0,5');
+    expect(mascaraMetros('40')).toBe('40');
+  });
+  it('mostra o desnível só para soleira acima ou abaixo da via', () => {
+    const v = vistoriaExemplo();
+    expect(soleiraTexto(v.f)).toBe('Abaixo do nível da via (soleira negativa) – desnível de 0,35 m');
+    v.f.sol = 'Acima do nível da via'; v.f.solm = '0,2';
+    expect(soleiraTexto(v.f)).toBe('Acima do nível da via (soleira positiva) – desnível de 0,2 m');
+    v.f.sol = 'No nível da via';
+    expect(soleiraTexto(v.f)).toBe('No nível da via');
+  });
+  it('alerta quando falta o desnível', () => {
+    const v = vistoriaExemplo(); v.f.solm = '';
+    expect(validar(v).alertas.join(' ')).toMatch(/desnível da soleira/);
+  });
+  it('rascunho antigo, sem o campo, ganha o padrão e mantém a assinatura válida', () => {
+    const v = vistoriaExemplo(); v.f.solm = '';
+    const { solm: _s, ...f } = v.f;
+    const antigo = { ...v, f: f as typeof v.f };
+    antigo.sig.sd!.hash = resumo(conteudoDeclarante(antigo));
+    const hid = hidratar(structuredClone(antigo));
+    expect(hid.f.solm).toBe('');
+    expect(conferirAssinaturaDeclarante(hid)).toBe(false);
   });
 });

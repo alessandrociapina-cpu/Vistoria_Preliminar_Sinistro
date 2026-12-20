@@ -17,7 +17,7 @@ export const fontes = (): Fontes => ({
 export const foto = (n: number): Imagem => ({ data: new Uint8Array(readFileSync(resolve(RAIZ, `tests/fixtures/f${n}.jpg`))), fmt: 'JPEG', w: 1280, h: 960 });
 export const logo = (): Imagem | null => {
   const p = resolve(RAIZ, 'assets/logo_sabesp.jpg');
-  return existsSync(p) ? { data: new Uint8Array(readFileSync(p)), fmt: 'JPEG', w: 158, h: 194 } : null;
+  return existsSync(p) ? { data: new Uint8Array(readFileSync(p)), fmt: 'JPEG', w: 300, h: 368 } : null;
 };
 
 /* PNG pequeno com um traço senoidal, só para o teste */
@@ -25,12 +25,12 @@ export const ASSINATURA_PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAQCAAAAACDjCb1AAAAfElEQVR4nKWSWRLAIAhDc/9Ld3EKZQnpOPVH5YWIKI6fA1N8AoaNcx3WUOnOqQqQDoiciSxzcPCz10w0bx51CNe/V10Ss4hDCl2bJskBgpsBikD5tX3rda/5s6Jy5/2e5K7TR5GvgiAZvo7GeJD6ehIjSni+c45KnbPDQE5LLlzOPSV2iAAAAABJRU5ErkJggg==';
 
 export function vistoriaExemplo(): Vistoria {
-  const v = novaVistoria({ nome: 'Eng. Fulano de Tal', registro: 'CREA 0000000000-SP', unidade: 'Sabesp – OVMS' }, new Date('2026-12-18T09:13:00'));
+  const v = novaVistoria({ nome: 'Eng. Fulano de Tal', registro: '', unidade: 'Sabesp – OVMS' }, new Date('2026-12-18T09:13:00'));
   Object.assign(v.f, {
     os: '2637881286', dnome: 'Maria Aparecida dos Santos', ddoc: '123.456.789-00', dtel: '(12) 99999-0000',
     demail: 'maria@example.com', dvinc: 'Proprietário(a)', dtit: '0123456789',
     end: 'Rua das Chácaras', num: '351', bairro: 'Jardim Oriente', uso: 'Residencial',
-    sol: 'Abaixo do nível da via (soleira negativa)', inexo: 'Sim', oss: '2637000001',
+    sol: 'Abaixo do nível da via (soleira negativa)', solm: '0,35', inexo: 'Sim', oss: '2637000001',
     relato: 'Na madrugada de 09/09 houve retorno forte de esgoto pela caixa de inspeção do quintal, alagando a garagem e levantando o piso de bloquetes.',
     desc: 'Constatado afundamento do piso intertravado em área aproximada de 14 m² no entorno da caixa de inspeção, cuja tampa não estava vedada. Vestígios de esgoto na junta dos bloquetes.',
     pre: 'Trinca antiga na mureta da escada, com sinais de reparo anterior.',
