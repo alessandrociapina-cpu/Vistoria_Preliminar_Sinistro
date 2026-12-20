@@ -76,6 +76,10 @@ export const ETAPAS: Etapa[] = [
       grupo('Características',
         escolhaCampo(ctx, 'uso', 'Uso', USO, { colunas: 2 }),
         escolhaCampo(ctx, 'tip', 'Tipologia', TIPOLOGIA, { colunas: 2 }),
+        texto(ctx, 'idade', 'Idade aproximada do imóvel (anos)', {
+          inputmode: 'numeric', placeholder: 'ex.: 20', mascara: s => s.replace(/\D/g, '').slice(0, 3),
+          dica: 'Informada pelo declarante ou estimada. Use 0 para menos de 1 ano.',
+        }),
         soleira(ctx))),
   },
   {

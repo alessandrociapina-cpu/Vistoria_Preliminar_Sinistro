@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { mascaraDoc, mascaraTel, nomeArquivo, novaVistoria, validar, importarV1, conferirAssinaturaDeclarante, resumo, conteudoDeclarante, tituloRelatorio, mascaraMetros, soleiraTexto, hidratar } from '../../src/model';
+import { mascaraDoc, mascaraTel, nomeArquivo, novaVistoria, validar, importarV1, conferirAssinaturaDeclarante, resumo, conteudoDeclarante, tituloRelatorio, idadeTexto, mascaraMetros, soleiraTexto, hidratar } from '../../src/model';
 import { antigasEnviadas } from '../../src/store';
 import { vistoriaExemplo } from './fixture';
 
@@ -116,12 +116,22 @@ describe('soleira', () => {
     expect(validar(v).alertas.join(' ')).toMatch(/desnível da soleira/);
   });
   it('rascunho antigo, sem o campo, ganha o padrão e mantém a assinatura válida', () => {
-    const v = vistoriaExemplo(); v.f.solm = '';
-    const { solm: _s, ...f } = v.f;
+    const v = vistoriaExemplo(); v.f.solm = ''; v.f.idade = '';
+    const { solm: _s, idade: _i, ...f } = v.f;
     const antigo = { ...v, f: f as typeof v.f };
     antigo.sig.sd!.hash = resumo(conteudoDeclarante(antigo));
     const hid = hidratar(structuredClone(antigo));
     expect(hid.f.solm).toBe('');
+    expect(hid.f.idade).toBe('');
     expect(conferirAssinaturaDeclarante(hid)).toBe(false);
+  });
+});
+
+describe('idade do imóvel', () => {
+  it('sai como texto aproximado', () => {
+    expect(idadeTexto('25')).toBe('aproximadamente 25 anos');
+    expect(idadeTexto('1')).toBe('aproximadamente 1 ano');
+    expect(idadeTexto('0')).toBe('menos de 1 ano');
+    expect(idadeTexto('')).toBe('');
   });
 });
