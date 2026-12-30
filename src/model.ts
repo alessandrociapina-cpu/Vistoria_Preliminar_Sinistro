@@ -26,6 +26,7 @@ export const CHK_OPC = ['Sim', 'Não', 'Não se aplica', 'Não verificado'] as c
 
 export const VINCULO = ['Proprietário(a)', 'Inquilino(a)', 'Síndico(a) / administrador(a)', 'Familiar / ocupante', 'Representante', 'Outro'];
 export const USO = ['Residencial', 'Comercial', 'Misto', 'Industrial', 'Público', 'Condomínio'];
+export const CONSERVACAO = ['Bom', 'Regular', 'Ruim'];
 export const TIPOLOGIA = ['Casa térrea', 'Sobrado', 'Apartamento', 'Edifício', 'Galpão', 'Terreno', 'Outra'];
 export const SOLEIRA = ['Acima do nível da via', 'No nível da via', 'Abaixo do nível da via (soleira negativa)'];
 /** Soleiras que pedem a medida do desnível em metros. */
@@ -57,6 +58,8 @@ export interface Campos {
   solm: string;
   /** idade aproximada do imóvel, em anos (só dígitos) */
   idade: string;
+  /** estado de conservação do imóvel (CONSERVACAO) */
+  cons: string;
   nout: string; relato: string; oss: string;
   desc: string; pre: string;
   obs: string; orInc: boolean; orTxt: string;
@@ -127,7 +130,7 @@ export function camposVazios(): Campos {
   return {
     os: '', prot: '', dtv: '', hrv: '', dto: '', acomp: '',
     dnome: '', ddoc: '', dtel: '', demail: '', dvinc: '', dtit: '',
-    end: '', num: '', comp: '', bairro: '', mun: MUNICIPIO_PADRAO, uso: '', tip: '', idade: '', sol: '', solm: '',
+    end: '', num: '', comp: '', bairro: '', mun: MUNICIPIO_PADRAO, uso: '', tip: '', idade: '', cons: '', sol: '', solm: '',
     nout: '', relato: '', oss: '', desc: '', pre: '',
     obs: '', orInc: true, orTxt: ORIENTACOES_PADRAO,
     inexo: '', iporte: '', iobs: '', nass: false, nmot: '',
@@ -227,11 +230,12 @@ export const emailValido = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s
 
 /** Conteúdo que o declarante lê antes de assinar e que sai no PDF do cliente (sem a parte interna e o e-mail). */
 export function conteudoDeclarante(v: Vistoria): string {
-  const { inexo: _a, iporte: _b, iobs: _c, nass: _d, nmot: _e, solm, idade, ...f } = v.f;
+  const { inexo: _a, iporte: _b, iobs: _c, nass: _d, nmot: _e, solm, idade, cons, ...f } = v.f;
   /* campos criados depois da v2 só entram no resumo quando preenchidos, para não invalidar assinaturas colhidas antes */
   const g: Record<string, unknown> = { ...f };
   if (solm?.trim() && temDesnivel(v.f.sol)) g.solm = solm;
   if (idade?.trim()) g.idade = idade;
+  if (cons) g.cons = cons;
   return JSON.stringify([g, v.nat, v.chk, v.danos, v.fotos.map(x => [x.id, x.leg]), v.vist]);
 }
 /** FNV-1a 32 bits, suficiente para perceber mudança de conteúdo. */

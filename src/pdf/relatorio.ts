@@ -110,7 +110,7 @@ export function gerarRelatorio(v: Vistoria, o: OpcoesPdf): jsPDF {
   if (decl.some(r => r[1])) { sec('DECLARANTE'); kv(decl); }
 
   /* 3. Imóvel */
-  const imov: [string, string][] = [['Endereço', endereco(f)], ['Uso', f.uso], ['Tipologia', f.tip], ['Idade do imóvel', idadeTexto(f.idade)], ['Soleira em relação à via', soleiraTexto(f)]];
+  const imov: [string, string][] = [['Endereço', endereco(f)], ['Uso', f.uso], ['Tipologia', f.tip], ['Idade do imóvel', idadeTexto(f.idade)], ['Estado de conservação', f.cons], ['Soleira em relação à via', soleiraTexto(f)]];
   if (imov.some(r => r[1])) { sec('IMÓVEL'); kv(imov); }
 
   /* 4. Ocorrência */

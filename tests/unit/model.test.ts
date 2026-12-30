@@ -116,13 +116,14 @@ describe('soleira', () => {
     expect(validar(v).alertas.join(' ')).toMatch(/desnível da soleira/);
   });
   it('rascunho antigo, sem o campo, ganha o padrão e mantém a assinatura válida', () => {
-    const v = vistoriaExemplo(); v.f.solm = ''; v.f.idade = '';
-    const { solm: _s, idade: _i, ...f } = v.f;
+    const v = vistoriaExemplo(); v.f.solm = ''; v.f.idade = ''; v.f.cons = '';
+    const { solm: _s, idade: _i, cons: _c, ...f } = v.f;
     const antigo = { ...v, f: f as typeof v.f };
     antigo.sig.sd!.hash = resumo(conteudoDeclarante(antigo));
     const hid = hidratar(structuredClone(antigo));
     expect(hid.f.solm).toBe('');
     expect(hid.f.idade).toBe('');
+    expect(hid.f.cons).toBe('');
     expect(conferirAssinaturaDeclarante(hid)).toBe(false);
   });
 });

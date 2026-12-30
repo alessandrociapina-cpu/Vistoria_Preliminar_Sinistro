@@ -65,6 +65,8 @@ test('vistoria completa no celular: preencher, assinar, gerar PDF, reabrir', asy
   await preencher(pg, 'Idade aproximada do imóvel (anos)', '25 anos');
   await pg.getByLabel('Número').focus();
   await expect(pg.getByLabel('Idade aproximada do imóvel (anos)')).toHaveValue('25');
+  await pg.getByRole('radio', { name: 'Regular' }).click();
+  await expect(pg.getByRole('radio', { name: 'Regular' })).toHaveAttribute('aria-checked', 'true');
   await expect(pg.getByLabel('Desnível entre a soleira e a via (m)')).toBeHidden();
   await pg.getByRole('radio', { name: 'Abaixo do nível da via (soleira negativa)' }).click();
   await preencher(pg, 'Desnível entre a soleira e a via (m)', '0.35');

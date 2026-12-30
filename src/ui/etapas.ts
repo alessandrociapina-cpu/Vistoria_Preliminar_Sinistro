@@ -1,6 +1,6 @@
 /* As etapas do formulário (1 a 10). */
 import {
-  CHK, CHK_OPC, NAT, NEXO, ORIENTACOES_PADRAO, PORTE, ROTULO_SOLEIRA, SIT_DANO, SOLEIRA, TIPOLOGIA, TIPO_DANO, USO, VINCULO,
+  CHK, CHK_OPC, CONSERVACAO, NAT, NEXO, ORIENTACOES_PADRAO, PORTE, ROTULO_SOLEIRA, SIT_DANO, SOLEIRA, TIPOLOGIA, TIPO_DANO, USO, VINCULO,
   assinaturaDeclaranteValida, br, conteudoDeclarante, mascaraMetros, temDesnivel, dataHora, endereco, mascaraDoc, mascaraTel,
   naturezas, nomeArquivo, tituloRelatorio, novoDano, novoId, resumo, validar, RESSALVA, type Vistoria,
 } from '../model';
@@ -80,6 +80,7 @@ export const ETAPAS: Etapa[] = [
           inputmode: 'numeric', placeholder: 'ex.: 20', mascara: s => s.replace(/\D/g, '').slice(0, 3),
           dica: 'Informada pelo declarante ou estimada. Use 0 para menos de 1 ano.',
         }),
+        escolhaCampo(ctx, 'cons', 'Estado de conservação', CONSERVACAO, { colunas: 3 }),
         soleira(ctx))),
   },
   {
