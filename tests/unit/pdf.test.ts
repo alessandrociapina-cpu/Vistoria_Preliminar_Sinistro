@@ -43,8 +43,9 @@ describe('relatório PDF', () => {
     expect(cli.txt).toContain(`Página ${cli.paginas} de ${cli.paginas}`);
   });
 
-  it('traz a idade do imóvel', () => {
+  it('traz a idade e o estado de conservação do imóvel', () => {
     expect(cli.txt).toContain('Idade do imóvel aproximadamente 25 anos');
+    expect(cli.txt).toContain('Estado de conservação Regular');
   });
 
   it('traz a soleira com o desnível em metros', () => {
